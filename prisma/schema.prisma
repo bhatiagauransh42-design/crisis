@@ -1,0 +1,184 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. Users (1-2 authorized operators)
+model User {
+  id            String    @id @default(uuid())
+  username      String    @unique
+  passwordHash  String    @map("password_hash")
+  role          String    @default("coordinator") // "admin" | "coordinator"
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  casesCreated       Case[]             @relation("CaseCreatedBy")
+  interventions      Intervention[]     @relation("InterventionCreatedBy")
+  progressUpdates    ProgressUpdate[]   @relation("ProgressCreatedBy")
+  followUps          FollowUp[]         @relation("FollowUpCreatedBy")
+  closures           ClosureRecord[]    @relation("ClosureCreatedBy")
+  statusChanges      CaseStatusHistory[] @relation("StatusChangedBy")
+  auditLogs          AuditLog[]
+
+  @@map("users")
+}
+
+// 2. Coordinators (Lookup profiles - Anonymous codes, strictly zero PII)
+model Coordinator {
+  id           String    @id @default(uuid())
+  code         String    @unique // e.g. "COORD-A1", "COORD-B2"
+  displayLabel String    @map("display_label") // "Coordinator Alpha"
+  department   String?   // e.g. "Crisis Intervention", "Triage"
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  cases Case[]
+
+  @@map("coordinators")
+}
+
+// 3. Cases (Opaque ID, zero PII)
+model Case {
+  id            String    @id @default(uuid())
+  caseId        String    @unique @map("case_id") // CRS-XXXXXX (opaque, non-sequential)
+  category      String    // Academic, Personal, Financial, Health-Related, Disciplinary, Other
+  status        String    @default("Active") // Active | On Hold | Closed
+  severity      String    @default("Medium") // Low | Medium | High | Critical
+  coordinatorId String    @map("coordinator_id")
+  createdById   String    @map("created_by_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  coordinator    Coordinator        @relation(fields: [coordinatorId], references: [id])
+  createdBy      User               @relation("CaseCreatedBy", fields: [createdById], references: [id])
+  interventions  Intervention[]
+  progressUpdates ProgressUpdate[]
+  followUps      FollowUp[]
+  statusHistory  CaseStatusHistory[]
+  closureRecord  ClosureRecord?
+
+  @@index([status])
+  @@index([category])
+  @@index([coordinatorId])
+  @@index([createdAt(sort: Desc)])
+  @@map("cases")
+}
+
+// 4. Interventions (Append-only)
+model Intervention {
+  id               String   @id @default(uuid())
+  caseId           String   @map("case_id")
+  interventionType String   @map("intervention_type") // Counseling, Referral, Welfare Check, Emergency Support, etc.
+  description      String   @db.Text
+  outcome          String?  @db.Text
+  createdById      String   @map("created_by_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  createdBy User @relation("InterventionCreatedBy", fields: [createdById], references: [id])
+
+  @@index([caseId, createdAt(sort: Desc)])
+  @@map("interventions")
+}
+
+// 5. Progress Updates (Append-only)
+model ProgressUpdate {
+  id          String   @id @default(uuid())
+  caseId      String   @map("case_id")
+  notes       String   @db.Text
+  rating      String?  // Improving, Stable, Declining, Resolved
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  createdBy User @relation("ProgressCreatedBy", fields: [createdById], references: [id])
+
+  @@index([caseId, createdAt(sort: Desc)])
+  @@map("progress_updates")
+}
+
+// 6. Follow-ups (Append-only tracking)
+model FollowUp {
+  id              String    @id @default(uuid())
+  caseId          String    @map("case_id")
+  scheduledDate   DateTime  @map("scheduled_date")
+  notes           String?   @db.Text
+  isCompleted     Boolean   @default(false) @map("is_completed")
+  completedAt     DateTime? @map("completed_at")
+  completionNotes String?   @map("completion_notes") @db.Text
+  createdById     String    @map("created_by_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  createdBy User @relation("FollowUpCreatedBy", fields: [createdById], references: [id])
+
+  @@index([caseId, scheduledDate])
+  @@index([isCompleted, scheduledDate])
+  @@map("follow_ups")
+}
+
+// 7. Case Status History (Append-only status transition tracking)
+model CaseStatusHistory {
+  id             String   @id @default(uuid())
+  caseId         String   @map("case_id")
+  previousStatus String?  @map("previous_status")
+  newStatus      String   @map("new_status")
+  reason         String?  @db.Text
+  changedById    String   @map("changed_by_id")
+  changedAt      DateTime @default(now()) @map("changed_at")
+
+  case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  changedBy User @relation("StatusChangedBy", fields: [changedById], references: [id])
+
+  @@index([caseId, changedAt(sort: Desc)])
+  @@map("case_status_history")
+}
+
+// 8. Closure Records (1:1 with Case)
+model ClosureRecord {
+  id                String   @id @default(uuid())
+  caseId            String   @unique @map("case_id")
+  closureDate       DateTime @default(now()) @map("closure_date")
+  outcome           String   // Resolved, Referred Out, Client Stabilized, Services Completed, Other
+  reason            String   @db.Text
+  finalObservations String?  @map("final_observations") @db.Text
+  concludingNotes   String?  @map("concluding_notes") @db.Text
+  closedById        String   @map("closed_by_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  case     Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  closedBy User @relation("ClosureCreatedBy", fields: [closedById], references: [id])
+
+  @@map("closure_records")
+}
+
+// 9. Audit Logs (Immutable, append-only)
+model AuditLog {
+  id             BigInt   @id @default(autoincrement())
+  occurredAt     DateTime @default(now()) @map("occurred_at")
+  actorId        String?  @map("actor_id")
+  action         String   // INSERT, UPDATE, DELETE, ACCESS, LOGIN, LOGIN_FAILED, LOGOUT, EXPORT
+  targetTable    String   @map("target_table")
+  targetRecordId String?  @map("target_record_id")
+  oldData        Json?    @map("old_data")
+  newData        Json?    @map("new_data")
+  clientIp       String?  @map("client_ip")
+  userAgent      String?  @map("user_agent")
+  details        String?  @db.Text
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([occurredAt(sort: Desc)])
+  @@index([actorId, occurredAt(sort: Desc)])
+  @@index([targetTable, targetRecordId])
+  @@map("audit_logs")
+}
