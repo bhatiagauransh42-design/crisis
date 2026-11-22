@@ -119,7 +119,7 @@ export default function OverviewDashboardPage() {
             </div>
 
             {/* Right 3D Venom Canvas */}
-            <div className="lg:col-span-5 h-[340px] relative border border-white/10 bg-black/50 clip-corner-tr shadow-2xl">
+            <div className="lg:col-span-5 h-[460px] relative border border-white/10 bg-black/60 clip-corner-tr shadow-2xl">
               <VenomHero3D className="w-full h-full" />
             </div>
           </div>
