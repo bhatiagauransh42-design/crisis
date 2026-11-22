@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/Sidebar';
-import { Card3D } from '@/components/ui/Card3D';
-import { ShieldAlert, AlertTriangle, ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowLeft, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { scanForPii } from '@/lib/pii-guard';
 
@@ -43,7 +42,6 @@ export default function RegisterNewCasePage() {
     loadCoordinators();
   }, []);
 
-  // Real-time zero-PII scanner
   const handleNotesChange = (text: string) => {
     setInitialNotes(text);
     const scan = scanForPii(text);
@@ -54,7 +52,6 @@ export default function RegisterNewCasePage() {
     e.preventDefault();
     setError(null);
 
-    // Hard block client-side if PII pattern is identified
     const scan = scanForPii(initialNotes);
     if (scan.hasPii) {
       setError('Submission blocked: Personally identifiable information detected in text.');
@@ -81,7 +78,6 @@ export default function RegisterNewCasePage() {
         return;
       }
 
-      // Redirect directly to the newly registered case dossier
       router.push(`/cases/${json.data.caseId}`);
     } catch {
       setError('Network communication failure. Please check your connection.');
@@ -109,8 +105,8 @@ export default function RegisterNewCasePage() {
             <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Register New Crisis Case
             </h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-mono uppercase bg-[var(--status-active)]/10 text-[var(--status-active)] border border-[var(--status-active)]/30">
-              <Lock size={11} /> Auto-Generated ID
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[var(--accent-green)]/15 text-[var(--accent-green)] border border-[var(--accent-green)]/35">
+              <Lock size={11} /> OPAQUE ID AUTO-ASSIGN
             </span>
           </div>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
@@ -119,21 +115,21 @@ export default function RegisterNewCasePage() {
         </div>
 
         {/* PII Alert Protocol Banner */}
-        <div className="p-4 rounded-xl bg-[var(--accent-yellow)]/10 border border-[var(--accent-yellow)]/30 flex items-start gap-3 text-xs">
-          <AlertTriangle size={18} className="text-[var(--accent-yellow)] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-[var(--accent-purple)]/10 border border-[var(--accent-purple)]/30 flex items-start gap-3 text-xs">
+          <Sparkles size={18} className="text-[var(--accent-purple)] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-[var(--accent-yellow)]">
+            <p className="font-semibold text-[var(--accent-purple)]">
               Strict Confidentiality Protocol
             </p>
             <p className="text-[var(--text-secondary)] text-[11px] leading-relaxed">
-              Never record student names, phone numbers, email addresses, roll numbers, or residential addresses. The identity-to-Case-ID mapping must strictly remain in offline departmental custody.
+              Never record student names, phone numbers, email addresses, roll numbers, or residential addresses. The identity-to-Case-ID mapping strictly resides in offline departmental custody.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl bg-[var(--accent-red)]/15 border border-[var(--accent-red)]/40 text-xs text-white flex items-center gap-3">
-            <ShieldAlert size={18} className="text-[var(--accent-red)]" />
+          <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-200 flex items-center gap-3">
+            <AlertCircle size={18} className="text-red-400" />
             <span>{error}</span>
           </div>
         )}
@@ -149,15 +145,15 @@ export default function RegisterNewCasePage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-red)] transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all"
               >
-                <option value="Mental Health Support" className="bg-[#171717]">Mental Health Support</option>
-                <option value="Substance Triage" className="bg-[#171717]">Substance Triage</option>
-                <option value="Disaster Emergency" className="bg-[#171717]">Disaster Emergency</option>
-                <option value="Family Intervention" className="bg-[#171717]">Family Intervention</option>
-                <option value="Academic Distress" className="bg-[#171717]">Academic Distress</option>
-                <option value="Financial Emergency" className="bg-[#171717]">Financial Emergency</option>
-                <option value="Other Crisis" className="bg-[#171717]">Other Crisis</option>
+                <option value="Mental Health Support" className="bg-[#121820]">Mental Health Support</option>
+                <option value="Substance Triage" className="bg-[#121820]">Substance Triage</option>
+                <option value="Disaster Emergency" className="bg-[#121820]">Disaster Emergency</option>
+                <option value="Family Intervention" className="bg-[#121820]">Family Intervention</option>
+                <option value="Academic Distress" className="bg-[#121820]">Academic Distress</option>
+                <option value="Financial Emergency" className="bg-[#121820]">Financial Emergency</option>
+                <option value="Other Crisis" className="bg-[#121820]">Other Crisis</option>
               </select>
             </div>
 
@@ -169,12 +165,12 @@ export default function RegisterNewCasePage() {
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-red)] transition-all font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all font-mono"
               >
-                <option value="Low" className="bg-[#171717]">Low - Standard Follow-up</option>
-                <option value="Medium" className="bg-[#171717]">Medium - Active Observation</option>
-                <option value="High" className="bg-[#171717]">High - Immediate Intervention</option>
-                <option value="Critical" className="bg-[#171717]">Critical - Emergency Response</option>
+                <option value="Low" className="bg-[#121820]">Low - Standard Follow-up</option>
+                <option value="Medium" className="bg-[#121820]">Medium - Active Observation</option>
+                <option value="High" className="bg-[#121820]">High - Immediate Intervention</option>
+                <option value="Critical" className="bg-[#121820]">Critical - Emergency Response</option>
               </select>
             </div>
           </div>
@@ -187,10 +183,10 @@ export default function RegisterNewCasePage() {
             <select
               value={coordinatorId}
               onChange={(e) => setCoordinatorId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-red)] transition-all font-mono"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all font-mono"
             >
               {coordinators.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#171717]">
+                <option key={c.id} value={c.id} className="bg-[#121820]">
                   {c.code} — {c.displayLabel}
                 </option>
               ))}
@@ -213,15 +209,14 @@ export default function RegisterNewCasePage() {
               placeholder="Record initial clinical observations, triage urgency, and general situation without personal names or contact identifiers..."
               className={`w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-all leading-relaxed ${
                 piiWarnings.length > 0
-                  ? 'border-[var(--accent-red)] focus:border-[var(--accent-red)]'
-                  : 'border-[var(--border-subtle)] focus:border-[var(--accent-yellow)]'
+                  ? 'border-red-500 focus:border-red-500'
+                  : 'border-[var(--border-subtle)] focus:border-[var(--accent-purple)]'
               }`}
             />
 
-            {/* Real-time PII Guard Warnings */}
             {piiWarnings.map((warning, i) => (
-              <p key={i} className="text-xs text-[var(--accent-red)] flex items-center gap-1.5 font-medium">
-                <ShieldAlert size={14} /> {warning}
+              <p key={i} className="text-xs text-red-400 flex items-center gap-1.5 font-medium">
+                <AlertCircle size={14} /> {warning}
               </p>
             ))}
           </div>
@@ -237,10 +232,10 @@ export default function RegisterNewCasePage() {
             <button
               type="submit"
               disabled={loading || piiWarnings.length > 0}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-semibold bg-[var(--accent-red)] text-white hover:bg-[#b9151b] transition-all shadow-[0_0_16px_var(--accent-red-glow)] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-green)] text-white hover:brightness-110 transition-all shadow-[0_0_16px_var(--accent-purple-glow)] disabled:opacity-50 cursor-pointer"
             >
               <CheckCircle2 size={16} />
-              {loading ? 'Registering...' : 'Register Confidential Case'}
+              {loading ? 'Registering...' : 'Register Case in Matrix'}
             </button>
           </div>
         </form>
@@ -248,4 +243,3 @@ export default function RegisterNewCasePage() {
     </div>
   );
 }
-

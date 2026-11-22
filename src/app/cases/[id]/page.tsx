@@ -3,20 +3,19 @@
 import React, { useState, useEffect, use } from 'react';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Card3D } from '@/components/ui/Card3D';
 import {
-  ShieldAlert,
+  ShieldCheck,
   Clock,
   CheckCircle2,
-  AlertTriangle,
+  AlertCircle,
   ArrowLeft,
   Calendar,
   Lock,
-  MessageSquare,
   FileText,
   Activity,
   Plus,
   XCircle,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { scanForPii } from '@/lib/pii-guard';
@@ -78,7 +77,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     fetchCase();
   }, [id]);
 
-  // Submit Intervention
   const handleAddIntervention = async (e: React.FormEvent) => {
     e.preventDefault();
     if (scanForPii(interventionDesc).hasPii || scanForPii(interventionOutcome).hasPii) {
@@ -110,7 +108,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     }
   };
 
-  // Submit Progress Note
   const handleAddProgress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (scanForPii(progressNotes).hasPii) {
@@ -140,7 +137,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     }
   };
 
-  // Submit Follow-up
   const handleAddFollowUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (scanForPii(followUpNotes).hasPii) {
@@ -171,7 +167,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     }
   };
 
-  // Submit Closure
   const handleCloseCase = async (e: React.FormEvent) => {
     e.preventDefault();
     if (scanForPii(closureReason).hasPii || scanForPii(closureObservations).hasPii) {
@@ -201,7 +196,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     }
   };
 
-  // Submit Status Change
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (scanForPii(statusReason).hasPii) {
@@ -246,8 +240,8 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
       <div className="flex min-h-screen bg-[var(--bg-primary)]">
         <Sidebar />
         <main className="flex-1 p-12 text-center space-y-4">
-          <p className="text-sm font-mono text-[var(--accent-red)]">Case identifier not found.</p>
-          <Link href="/cases" className="text-xs text-[var(--text-secondary)] hover:underline">
+          <p className="text-sm font-mono text-red-400">Case identifier not found in matrix.</p>
+          <Link href="/cases" className="text-xs text-[var(--accent-purple)] hover:underline">
             Return to registry
           </Link>
         </main>
@@ -255,7 +249,6 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     );
   }
 
-  // Merge events into a single unified chronological timeline
   const timelineEvents: Array<{
     type: 'intervention' | 'progress' | 'followup' | 'status' | 'closure';
     date: Date;
@@ -319,7 +312,7 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
             <ArrowLeft size={14} /> Back to Registry
           </Link>
           <span>/</span>
-          <span className="text-[var(--text-primary)] font-bold">{caseData.caseId}</span>
+          <span className="text-[var(--accent-purple)] font-bold">{caseData.caseId}</span>
         </div>
 
         {/* Case Dossier Header Card */}
@@ -331,12 +324,12 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   {caseData.caseId}
                 </span>
                 <StatusBadge status={caseData.status} />
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-white/[0.04] text-[var(--text-secondary)]">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-white/[0.04] text-[var(--accent-purple)]">
                   Severity: {caseData.severity}
                 </span>
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
-                Category: <strong className="text-[var(--text-primary)]">{caseData.category}</strong> | Assigned: <strong className="font-mono text-[var(--accent-yellow)]">{caseData.coordinator?.code || 'UNASSIGNED'}</strong>
+                Category: <strong className="text-[var(--text-primary)]">{caseData.category}</strong> | Assigned: <strong className="font-mono text-[var(--accent-green)]">{caseData.coordinator?.code || 'UNASSIGNED'}</strong>
               </p>
             </div>
 
@@ -345,40 +338,40 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
               <button
                 onClick={() => setShowInterventionModal(true)}
                 disabled={caseData.status === 'Closed'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] hover:border-[var(--accent-purple)]/40 cursor-pointer disabled:opacity-40"
               >
-                <Plus size={14} /> Add Intervention
+                <Plus size={14} className="text-[var(--accent-purple)]" /> Add Intervention
               </button>
 
               <button
                 onClick={() => setShowProgressModal(true)}
                 disabled={caseData.status === 'Closed'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] hover:border-[var(--accent-green)]/40 cursor-pointer disabled:opacity-40"
               >
-                <FileText size={14} /> Progress Note
+                <FileText size={14} className="text-[var(--accent-green)]" /> Progress Note
               </button>
 
               <button
                 onClick={() => setShowFollowUpModal(true)}
                 disabled={caseData.status === 'Closed'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-primary)] transition-all border border-[var(--border-subtle)] cursor-pointer disabled:opacity-40"
               >
                 <Clock size={14} /> Schedule Follow-up
               </button>
 
               <button
                 onClick={() => setShowStatusModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-yellow)]/15 hover:bg-[var(--accent-yellow)]/25 text-[var(--accent-yellow)] transition-all border border-[var(--accent-yellow)]/30 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-purple)]/15 hover:bg-[var(--accent-purple)]/25 text-[var(--accent-purple)] transition-all border border-[var(--accent-purple)]/30 cursor-pointer shadow-sm"
               >
-                <Activity size={14} /> Change Status
+                <Activity size={14} /> Update Status
               </button>
 
               {caseData.status !== 'Closed' && (
                 <button
                   onClick={() => setShowCloseModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-red)]/15 hover:bg-[var(--accent-red)] text-[var(--accent-red)] hover:text-white transition-all border border-[var(--accent-red)]/40 cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all border border-slate-700 cursor-pointer"
                 >
-                  <XCircle size={14} /> Close Case
+                  <XCircle size={14} /> Close Dossier
                 </button>
               )}
             </div>
@@ -387,7 +380,7 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 text-xs">
             <div>
-              <span className="text-[10px] uppercase font-mono text-[var(--text-muted)]">Registered On</span>
+              <span className="text-[10px] uppercase font-mono text-[var(--text-muted)]">Registered Date</span>
               <p className="font-mono text-[var(--text-secondary)] mt-0.5">
                 {new Date(caseData.createdAt).toLocaleDateString()}
               </p>
@@ -400,13 +393,13 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
             </div>
             <div>
               <span className="text-[10px] uppercase font-mono text-[var(--text-muted)]">Interventions Logged</span>
-              <p className="font-mono text-[var(--text-secondary)] mt-0.5">
+              <p className="font-mono text-[var(--accent-green)] font-semibold mt-0.5">
                 {caseData.interventions?.length || 0} recorded
               </p>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-mono text-[var(--text-muted)]">Follow-ups Pending</span>
-              <p className="font-mono text-[var(--text-secondary)] mt-0.5">
+              <span className="text-[10px] uppercase font-mono text-[var(--text-muted)]">Pending Follow-ups</span>
+              <p className="font-mono text-[var(--accent-purple)] font-semibold mt-0.5">
                 {caseData.followUps?.filter((f: any) => !f.isCompleted).length || 0} active
               </p>
             </div>
@@ -417,9 +410,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
         <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2 text-xs font-semibold">
           <button
             onClick={() => setActiveTab('timeline')}
-            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTab === 'timeline'
-                ? 'bg-white/[0.08] text-[var(--accent-red)] border-b-2 border-[var(--accent-red)]'
+                ? 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-b-2 border-[var(--accent-purple)]'
                 : 'text-[var(--text-secondary)] hover:text-white'
             }`}
           >
@@ -427,9 +420,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
           </button>
           <button
             onClick={() => setActiveTab('interventions')}
-            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTab === 'interventions'
-                ? 'bg-white/[0.08] text-[var(--accent-red)] border-b-2 border-[var(--accent-red)]'
+                ? 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-b-2 border-[var(--accent-purple)]'
                 : 'text-[var(--text-secondary)] hover:text-white'
             }`}
           >
@@ -437,9 +430,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
           </button>
           <button
             onClick={() => setActiveTab('progress')}
-            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTab === 'progress'
-                ? 'bg-white/[0.08] text-[var(--accent-red)] border-b-2 border-[var(--accent-red)]'
+                ? 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-b-2 border-[var(--accent-purple)]'
                 : 'text-[var(--text-secondary)] hover:text-white'
             }`}
           >
@@ -447,9 +440,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
           </button>
           <button
             onClick={() => setActiveTab('followups')}
-            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTab === 'followups'
-                ? 'bg-white/[0.08] text-[var(--accent-red)] border-b-2 border-[var(--accent-red)]'
+                ? 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-b-2 border-[var(--accent-purple)]'
                 : 'text-[var(--text-secondary)] hover:text-white'
             }`}
           >
@@ -460,27 +453,27 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
         {/* View 1: Unified Chronological Timeline */}
         {activeTab === 'timeline' && (
           <div className="card-3d p-6 space-y-6">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] font-mono">
-              Complete Audit Timeline (Append-Only)
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] font-mono flex items-center gap-2">
+              <Sparkles size={14} className="text-[var(--accent-purple)]" />
+              Complete Chronological Record (Append-Only)
             </h3>
 
             <div className="relative pl-6 space-y-8 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[var(--border-subtle)]">
               {timelineEvents.map((evt, idx) => (
                 <div key={idx} className="relative group">
-                  {/* Event Marker */}
                   <span
                     className={`absolute -left-[27px] top-1.5 w-3 h-3 rounded-full border-2 bg-[var(--bg-primary)] ${
                       evt.type === 'intervention'
-                        ? 'border-[var(--status-active)]'
+                        ? 'border-[var(--accent-green)] shadow-[0_0_8px_var(--accent-green)]'
                         : evt.type === 'closure'
-                        ? 'border-[var(--accent-red)]'
+                        ? 'border-slate-500'
                         : evt.type === 'status'
-                        ? 'border-[var(--accent-yellow)]'
-                        : 'border-white/[0.4]'
+                        ? 'border-[var(--accent-purple)] shadow-[0_0_8px_var(--accent-purple)]'
+                        : 'border-[var(--accent-green)]/60'
                     }`}
                   />
 
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-[var(--border-subtle)] space-y-1.5 hover:bg-white/[0.04] transition-colors">
+                  <div className="p-4 rounded-xl bg-white/[0.02] border border-[var(--border-subtle)] space-y-1.5 hover:bg-white/[0.04] hover:border-[var(--accent-purple)]/30 transition-all">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[var(--text-primary)]">{evt.title}</span>
                       <span className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -491,7 +484,7 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                     <div className="flex items-center gap-2 pt-1 text-[10px] font-mono text-[var(--text-muted)]">
                       <span>Logged by: {evt.actor}</span>
                       {evt.badge && (
-                        <span className="px-1.5 py-0.2 rounded bg-white/[0.05] text-[var(--accent-yellow)]">
+                        <span className="px-2 py-0.5 rounded bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border border-[var(--accent-purple)]/25">
                           {evt.badge}
                         </span>
                       )}
@@ -514,7 +507,7 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
               caseData.interventions.map((i: any) => (
                 <div key={i.id} className="card-3d p-5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[var(--status-active)] font-mono">
+                    <span className="text-xs font-bold text-[var(--accent-green)] font-mono">
                       {i.interventionType}
                     </span>
                     <span className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -523,8 +516,8 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{i.description}</p>
                   {i.outcome && (
-                    <p className="text-xs text-[var(--text-primary)] bg-white/[0.03] p-2 rounded-lg border border-[var(--border-subtle)]">
-                      <strong>Outcome:</strong> {i.outcome}
+                    <p className="text-xs text-[var(--text-primary)] bg-white/[0.03] p-2.5 rounded-lg border border-[var(--border-subtle)]">
+                      <strong className="text-[var(--accent-purple)]">Outcome:</strong> {i.outcome}
                     </p>
                   )}
                 </div>
@@ -544,8 +537,8 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
               caseData.progressUpdates.map((p: any) => (
                 <div key={p.id} className="card-3d p-5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[var(--accent-yellow)]">
-                      Assessment: {p.rating || 'Standard Note'}
+                    <span className="text-xs font-semibold text-[var(--accent-purple)]">
+                      Assessment Rating: {p.rating || 'Standard Note'}
                     </span>
                     <span className="text-[11px] font-mono text-[var(--text-muted)]">
                       {new Date(p.createdAt).toLocaleString()}
@@ -570,15 +563,15 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                 <div key={f.id} className="card-3d p-5 flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Calendar size={14} className="text-[var(--accent-yellow)]" />
+                      <Calendar size={14} className="text-[var(--accent-green)]" />
                       <span className="text-xs font-bold text-[var(--text-primary)] font-mono">
                         {new Date(f.scheduledDate).toLocaleDateString()}
                       </span>
                       <span
                         className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                           f.isCompleted
-                            ? 'bg-[#22c55e]/10 text-[#22c55e] border-[#22c55e]/25'
-                            : 'bg-[#ffd43b]/10 text-[#ffd43b] border-[#ffd43b]/25'
+                            ? 'bg-[var(--accent-green)]/15 text-[var(--accent-green)] border-[var(--accent-green)]/30'
+                            : 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-[var(--accent-purple)]/30'
                         }`}
                       >
                         {f.isCompleted ? 'Completed' : 'Pending'}
@@ -594,13 +587,14 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
         {/* Modal: Add Intervention */}
         {showInterventionModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121212]">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121820] border-[var(--border-strong)]">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2">
+                <Sparkles size={16} className="text-[var(--accent-green)]" />
                 Record Clinical Intervention
               </h3>
 
-              {piiError && <p className="text-xs text-[var(--accent-red)] font-semibold">{piiError}</p>}
+              {piiError && <p className="text-xs text-red-400 font-semibold">{piiError}</p>}
 
               <form onSubmit={handleAddIntervention} className="space-y-4">
                 <div className="space-y-1">
@@ -610,11 +604,11 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                     onChange={(e) => setInterventionType(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white"
                   >
-                    <option value="Counseling Session" className="bg-[#171717]">Counseling Session</option>
-                    <option value="Safety Planning" className="bg-[#171717]">Safety Planning</option>
-                    <option value="Resource Provision" className="bg-[#171717]">Resource Provision</option>
-                    <option value="Medical Referral" className="bg-[#171717]">Medical Referral</option>
-                    <option value="Emergency Welfare Check" className="bg-[#171717]">Emergency Welfare Check</option>
+                    <option value="Counseling Session" className="bg-[#121820]">Counseling Session</option>
+                    <option value="Safety Planning" className="bg-[#121820]">Safety Planning</option>
+                    <option value="Resource Provision" className="bg-[#121820]">Resource Provision</option>
+                    <option value="Medical Referral" className="bg-[#121820]">Medical Referral</option>
+                    <option value="Emergency Welfare Check" className="bg-[#121820]">Emergency Welfare Check</option>
                   </select>
                 </div>
 
@@ -645,14 +639,14 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   <button
                     type="button"
                     onClick={() => setShowInterventionModal(false)}
-                    className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
+                    className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-red)] text-white"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-green)] text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
                   >
                     Save Intervention
                   </button>
@@ -664,13 +658,13 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
         {/* Modal: Add Progress Note */}
         {showProgressModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121212]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121820] border-[var(--border-strong)]">
               <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
                 Add Progress Update
               </h3>
 
-              {piiError && <p className="text-xs text-[var(--accent-red)] font-semibold">{piiError}</p>}
+              {piiError && <p className="text-xs text-red-400 font-semibold">{piiError}</p>}
 
               <form onSubmit={handleAddProgress} className="space-y-4">
                 <div className="space-y-1">
@@ -680,10 +674,10 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                     onChange={(e) => setProgressRating(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white"
                   >
-                    <option value="Improving" className="bg-[#171717]">Improving</option>
-                    <option value="Stable" className="bg-[#171717]">Stable</option>
-                    <option value="Declining" className="bg-[#171717]">Declining</option>
-                    <option value="Resolved" className="bg-[#171717]">Resolved</option>
+                    <option value="Improving" className="bg-[#121820]">Improving</option>
+                    <option value="Stable" className="bg-[#121820]">Stable</option>
+                    <option value="Declining" className="bg-[#121820]">Declining</option>
+                    <option value="Resolved" className="bg-[#121820]">Resolved</option>
                   </select>
                 </div>
 
@@ -703,14 +697,14 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   <button
                     type="button"
                     onClick={() => setShowProgressModal(false)}
-                    className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
+                    className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-red)] text-white"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-green)] text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
                   >
                     Record Note
                   </button>
@@ -722,13 +716,13 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
         {/* Modal: Schedule Follow-up */}
         {showFollowUpModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121212]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121820] border-[var(--border-strong)]">
               <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
                 Schedule Case Follow-up
               </h3>
 
-              {piiError && <p className="text-xs text-[var(--accent-red)] font-semibold">{piiError}</p>}
+              {piiError && <p className="text-xs text-red-400 font-semibold">{piiError}</p>}
 
               <form onSubmit={handleAddFollowUp} className="space-y-4">
                 <div className="space-y-1">
@@ -757,16 +751,16 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   <button
                     type="button"
                     onClick={() => setShowFollowUpModal(false)}
-                    className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
+                    className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-yellow)] text-black"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-green)] text-black font-bold"
                   >
-                    Schedule
+                    Schedule Check-in
                   </button>
                 </div>
               </form>
@@ -774,10 +768,10 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
           </div>
         )}
 
-        {/* Modal: Change Status */}
+        {/* Modal: Update Status */}
         {showStatusModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="card-3d p-6 max-w-md w-full space-y-4 bg-[#121212]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="card-3d p-6 max-w-md w-full space-y-4 bg-[#121820] border-[var(--border-strong)]">
               <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
                 Update Case Status
               </h3>
@@ -790,8 +784,8 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                     onChange={(e) => setTargetStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white"
                   >
-                    <option value="Active" className="bg-[#171717]">Active</option>
-                    <option value="On Hold" className="bg-[#171717]">On Hold</option>
+                    <option value="Active" className="bg-[#121820]">Active</option>
+                    <option value="On Hold" className="bg-[#121820]">On Hold</option>
                   </select>
                 </div>
 
@@ -811,16 +805,16 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   <button
                     type="button"
                     onClick={() => setShowStatusModal(false)}
-                    className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
+                    className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-yellow)] text-black"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-purple)] text-white"
                   >
-                    Update Status
+                    Confirm Transition
                   </button>
                 </div>
               </form>
@@ -830,16 +824,16 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
         {/* Modal: Formal Closure */}
         {showCloseModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121212] border border-[var(--accent-red)]/50">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--accent-red)]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="card-3d p-6 max-w-lg w-full space-y-4 bg-[#121820] border-slate-600">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300">
                 Formal Case Closure Protocol
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                Closing a case archives its record and creates an unalterable Closure Record.
+                Closing archives this case record and creates an unalterable Closure Record.
               </p>
 
-              {piiError && <p className="text-xs text-[var(--accent-red)] font-semibold">{piiError}</p>}
+              {piiError && <p className="text-xs text-red-400 font-semibold">{piiError}</p>}
 
               <form onSubmit={handleCloseCase} className="space-y-4">
                 <div className="space-y-1">
@@ -849,11 +843,11 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                     onChange={(e) => setClosureOutcome(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white"
                   >
-                    <option value="Resolved" className="bg-[#171717]">Resolved</option>
-                    <option value="Referred Out" className="bg-[#171717]">Referred Out</option>
-                    <option value="Client Stabilized" className="bg-[#171717]">Client Stabilized</option>
-                    <option value="Services Completed" className="bg-[#171717]">Services Completed</option>
-                    <option value="Other" className="bg-[#171717]">Other</option>
+                    <option value="Resolved" className="bg-[#121820]">Resolved</option>
+                    <option value="Referred Out" className="bg-[#121820]">Referred Out</option>
+                    <option value="Client Stabilized" className="bg-[#121820]">Client Stabilized</option>
+                    <option value="Services Completed" className="bg-[#121820]">Services Completed</option>
+                    <option value="Other" className="bg-[#121820]">Other</option>
                   </select>
                 </div>
 
@@ -884,14 +878,14 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
                   <button
                     type="button"
                     onClick={() => setShowCloseModal(false)}
-                    className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
+                    className="px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-red)] text-white shadow-[0_0_12px_var(--accent-red-glow)]"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white"
                   >
                     Finalize Closure
                   </button>
@@ -904,4 +898,3 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
     </div>
   );
 }
-

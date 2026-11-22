@@ -24,12 +24,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    // Default to dark mode command center
+    // Default to dark slate mode
     document.documentElement.classList.add('dark');
   }, []);
 
   const runSymbioteTransition = useCallback((targetTheme: Theme) => {
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       if (targetTheme === 'dark') {
@@ -58,17 +57,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     canvas.height = window.innerHeight;
 
     let startTime: number | null = null;
-    const duration = 1400; // 1.4s cinematic transition
+    const duration = 1300; // 1.3s cinematic transition
 
     // 12 Tendril Anchor points around viewport edges
-    const tendrils = Array.from({ length: 12 }, (_, i) => {
-      const angle = (i / 12) * Math.PI * 2;
+    const tendrils = Array.from({ length: 14 }, (_, i) => {
+      const angle = (i / 14) * Math.PI * 2;
       return {
-        startX: canvas.width / 2 + Math.cos(angle) * (canvas.width * 0.6),
-        startY: canvas.height / 2 + Math.sin(angle) * (canvas.height * 0.6),
-        ctrlX: canvas.width / 2 + (Math.random() - 0.5) * 300,
-        ctrlY: canvas.height / 2 + (Math.random() - 0.5) * 300,
-        maxRadius: Math.max(canvas.width, canvas.height) * 0.45,
+        startX: canvas.width / 2 + Math.cos(angle) * (canvas.width * 0.65),
+        startY: canvas.height / 2 + Math.sin(angle) * (canvas.height * 0.65),
+        ctrlX: canvas.width / 2 + (Math.random() - 0.5) * 350,
+        ctrlY: canvas.height / 2 + (Math.random() - 0.5) * 350,
+        maxRadius: Math.max(canvas.width, canvas.height) * 0.48,
+        color: i % 2 === 0 ? '#0B0F14' : '#141A23',
+        glowColor: i % 2 === 0 ? '#A855F7' : '#10B981',
       };
     });
 
@@ -80,54 +81,55 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (targetTheme === 'dark') {
-        // Dark symbiote consumption effect
-        ctx.fillStyle = '#080808';
-
-        // Organic spreading blobs
+        // Dark Bio-Symbiote with Purple & Emerald edge sheen
         tendrils.forEach((t) => {
-          const currentRadius = t.maxRadius * Math.pow(progress, 1.2);
+          const currentRadius = t.maxRadius * Math.pow(progress, 1.25);
           ctx.beginPath();
           ctx.arc(t.startX, t.startY, currentRadius, 0, Math.PI * 2);
+          ctx.fillStyle = t.color;
           ctx.fill();
         });
 
-        // Center merging mass
+        // Center merging cyber mass
         ctx.beginPath();
-        ctx.arc(canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * progress * 0.85, 0, Math.PI * 2);
+        ctx.arc(canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * progress * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = '#0B0F14';
         ctx.fill();
 
-        // Brief abstract glowing nodes ("white symbiote eyes") flash between 55% - 75%
-        if (progress > 0.55 && progress < 0.75) {
-          const eyeProgress = (progress - 0.55) / 0.2;
-          const eyeAlpha = Math.sin(eyeProgress * Math.PI) * 0.35; // Soft 35% opacity peak
+        // Biometric glowing energy pulses (Neon Purple & Emerald Green) between 50% - 75%
+        if (progress > 0.48 && progress < 0.78) {
+          const pulseProgress = (progress - 0.48) / 0.3;
+          const pulseAlpha = Math.sin(pulseProgress * Math.PI) * 0.45;
           const centerX = canvas.width / 2;
-          const centerY = canvas.height / 2 - 40;
+          const centerY = canvas.height / 2 - 30;
 
           ctx.save();
-          ctx.fillStyle = `rgba(255, 255, 255, ${eyeAlpha})`;
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 20;
-
-          // Left subtle organic oval
+          // Left Violet Orbital Node
+          ctx.fillStyle = `rgba(168, 85, 247, ${pulseAlpha})`;
+          ctx.shadowColor = '#A855F7';
+          ctx.shadowBlur = 28;
           ctx.beginPath();
-          ctx.ellipse(centerX - 90, centerY, 42, 16, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(centerX - 100, centerY, 48, 18, -0.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // Right subtle organic oval
+          // Right Emerald Orbital Node
+          ctx.fillStyle = `rgba(16, 185, 129, ${pulseAlpha})`;
+          ctx.shadowColor = '#10B981';
+          ctx.shadowBlur = 28;
           ctx.beginPath();
-          ctx.ellipse(centerX + 90, centerY, 42, 16, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(centerX + 100, centerY, 48, 18, 0.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Apply HTML theme class at 60% transition point
-        if (progress >= 0.6 && !document.documentElement.classList.contains('dark')) {
+        // Apply HTML theme class at 55% transition point
+        if (progress >= 0.55 && !document.documentElement.classList.contains('dark')) {
           document.documentElement.classList.remove('light');
           document.documentElement.classList.add('dark');
         }
       } else {
-        // Light dissolve
-        ctx.fillStyle = `rgba(248, 249, 250, ${progress})`;
+        // Light Slate dissolve
+        ctx.fillStyle = `rgba(241, 245, 249, ${progress})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         if (progress >= 0.5 && !document.documentElement.classList.contains('light')) {
@@ -156,7 +158,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, isTransitioning }}>
       {children}
-      {/* Full-screen Venom transition Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -167,4 +168,3 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     </ThemeContext.Provider>
   );
 }
-

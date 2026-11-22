@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Calendar, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 export default function FollowUpsPage() {
@@ -49,19 +49,20 @@ export default function FollowUpsPage() {
       <Sidebar />
 
       <main className="flex-1 p-8 space-y-6 overflow-y-auto max-w-6xl mx-auto">
-        <div className="border-b border-[var(--border-subtle)] pb-4">
+        <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1">
           <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Follow-Up Monitor
+            Follow-Up & Check-In Radar
           </h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Tracking scheduled check-ins, welfare verifications, and clinical milestones.
+          <p className="text-xs text-[var(--text-secondary)]">
+            Tracking scheduled check-ins, welfare verifications, and clinical recovery milestones.
           </p>
         </div>
 
         {/* Section: Pending & Overdue Follow-ups */}
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-yellow)] font-mono flex items-center gap-2">
-            <Clock size={14} /> Pending & Active Schedules ({pending.length})
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-purple)] font-mono flex items-center gap-2">
+            <Clock size={14} className="text-[var(--accent-purple)]" />
+            Scheduled Check-ins ({pending.length})
           </h3>
 
           {loading ? (
@@ -79,14 +80,14 @@ export default function FollowUpsPage() {
                 <div
                   key={f.id}
                   className={`card-3d p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                    isOverdue ? 'border-[#d71920]/40 glow-red' : ''
+                    isOverdue ? 'glow-purple border-[var(--accent-purple)]/50' : ''
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/cases/${f.case?.caseId}`}
-                        className="font-mono text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-red)]"
+                        className="font-mono text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-green)] transition-colors"
                       >
                         {f.case?.caseId}
                       </Link>
@@ -96,13 +97,13 @@ export default function FollowUpsPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs">
-                      <Calendar size={13} className="text-[var(--accent-yellow)]" />
+                      <Calendar size={13} className="text-[var(--accent-green)]" />
                       <span className="font-mono text-[var(--text-secondary)]">
                         Scheduled: {new Date(f.scheduledDate).toLocaleDateString()}
                       </span>
                       {isOverdue && (
-                        <span className="text-[10px] font-mono uppercase text-[var(--accent-red)] font-bold flex items-center gap-1">
-                          <AlertCircle size={11} /> Overdue
+                        <span className="text-[10px] font-mono uppercase text-[var(--accent-purple)] font-bold px-1.5 py-0.2 rounded bg-[var(--accent-purple)]/15 border border-[var(--accent-purple)]/30">
+                          Priority Check
                         </span>
                       )}
                     </div>
@@ -111,9 +112,9 @@ export default function FollowUpsPage() {
 
                   <button
                     onClick={() => handleComplete(f.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#22c55e]/15 hover:bg-[#22c55e] text-[#22c55e] hover:text-white transition-all border border-[#22c55e]/30 cursor-pointer self-start sm:self-auto"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-green)]/15 hover:bg-[var(--accent-green)] text-[var(--accent-green)] hover:text-black transition-all border border-[var(--accent-green)]/35 shadow-[0_0_12px_var(--accent-green-glow)] cursor-pointer self-start sm:self-auto font-mono"
                   >
-                    <CheckCircle2 size={14} /> Mark Completed
+                    <CheckCircle2 size={14} /> Mark Verified
                   </button>
                 </div>
               );
@@ -125,7 +126,8 @@ export default function FollowUpsPage() {
         {completed.length > 0 && (
           <div className="space-y-4 pt-6 border-t border-[var(--border-subtle)]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] font-mono flex items-center gap-2">
-              <CheckCircle2 size={14} /> Completed History ({completed.length})
+              <CheckCircle2 size={14} className="text-[var(--accent-green)]" />
+              Completed Verifications ({completed.length})
             </h3>
 
             <div className="space-y-2">
@@ -154,4 +156,3 @@ export default function FollowUpsPage() {
     </div>
   );
 }
-
