@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from '@/components/dashboard/Sidebar';
-import { Archive, ArrowRight, Sparkles } from 'lucide-react';
+import { Archive, ArrowRight, Skull } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ClosuresPage() {
@@ -27,29 +27,30 @@ export default function ClosuresPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-primary)]">
+    <div className="flex min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto max-w-6xl mx-auto">
-        <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Case Closure Archives
+      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-6xl mx-auto">
+        <div className="border-b border-white/10 pb-4 space-y-1">
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-wider uppercase text-white font-display flex items-center gap-2">
+              <Skull size={24} className="text-[#5A5A6E]" />
+              Symbiote Closure Archives
             </h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="inline-flex items-center gap-1 px-3 py-1 text-[10px] font-mono uppercase bg-black/60 text-[#9E9EAE] border border-white/10 clip-angular">
               <Archive size={11} /> Concluded Dossiers
             </span>
           </div>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-[#9E9EAE] font-data">
             Permanent, unalterable closure records documenting outcomes, resolutions, and clinical observations.
           </p>
         </div>
 
-        <div className="card-3d overflow-hidden">
+        <div className="card-3d overflow-hidden border border-white/10 clip-angular">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-mono bg-white/[0.01]">
+                <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#5A5A6E] font-mono bg-white/[0.02]">
                   <th className="py-4 px-6">Case ID</th>
                   <th className="py-4 px-4">Category</th>
                   <th className="py-4 px-4">Coordinator</th>
@@ -58,41 +59,41 @@ export default function ClosuresPage() {
                   <th className="py-4 px-6 text-right">Dossier</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
+              <tbody className="divide-y divide-white/5 text-xs">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-[var(--text-muted)] font-mono">
+                    <td colSpan={6} className="py-12 text-center text-[#5A5A6E] font-mono">
                       Querying archived records...
                     </td>
                   </tr>
                 ) : closures.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-[var(--text-muted)] font-mono">
+                    <td colSpan={6} className="py-12 text-center text-[#5A5A6E] font-mono">
                       No closed cases on record.
                     </td>
                   </tr>
                 ) : (
                   closures.map((c) => (
                     <tr key={c.id} className="hover:bg-white/[0.03] transition-colors">
-                      <td className="py-4 px-6 font-mono font-bold text-[var(--text-primary)]">
+                      <td className="py-4 px-6 font-mono font-bold text-white">
                         {c.caseId}
                       </td>
-                      <td className="py-4 px-4 text-[var(--text-secondary)]">{c.category}</td>
-                      <td className="py-4 px-4 font-mono text-[11px] text-[var(--text-muted)]">
+                      <td className="py-4 px-4 text-[#9E9EAE] font-data">{c.category}</td>
+                      <td className="py-4 px-4 font-mono text-[11px] text-[#5A5A6E]">
                         {c.coordinator?.code || 'UNASSIGNED'}
                       </td>
-                      <td className="py-4 px-4 font-mono text-[11px] text-[var(--text-muted)]">
+                      <td className="py-4 px-4 font-mono text-[11px] text-[#5A5A6E]">
                         {c._count?.interventions || 0} completed
                       </td>
                       <td className="py-4 px-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 font-mono">
-                          Closed
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold bg-black/60 text-[#5A5A6E] border border-white/10 font-mono clip-angular">
+                          CLOSED
                         </span>
                       </td>
                       <td className="py-4 px-6 text-right">
                         <Link
                           href={`/cases/${c.caseId}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-purple)] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#A855F7] hover:underline uppercase font-mono"
                         >
                           Review <ArrowRight size={13} />
                         </Link>

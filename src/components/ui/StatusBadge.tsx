@@ -3,7 +3,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-export type CaseStatus = 'Active' | 'On Hold' | 'Closed';
+export type CaseStatus = 'Active' | 'On Hold' | 'Closed' | 'Critical';
 
 interface StatusBadgeProps {
   status: CaseStatus | string;
@@ -13,26 +13,29 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   const normalized = status.toLowerCase();
 
-  const isGreen = normalized === 'active';
-  const isPurple = normalized === 'on hold' || normalized === 'pending';
-  const isGrey = normalized === 'closed' || normalized === 'archived';
+  const isToxicGreen = normalized === 'active';
+  const isSymbiotePurple = normalized === 'on hold' || normalized === 'pending';
+  const isCrimson = normalized === 'critical' || normalized === 'escalated';
+  const isMutedGrey = normalized === 'closed' || normalized === 'archived';
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide border font-mono backdrop-blur-md',
-        isGreen && 'bg-[var(--accent-green)]/15 text-[var(--accent-green)] border-[var(--accent-green)]/35 shadow-[0_0_12px_var(--accent-green-glow)]',
-        isPurple && 'bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border-[var(--accent-purple)]/35 shadow-[0_0_12px_var(--accent-purple-glow)]',
-        isGrey && 'bg-slate-700/20 text-slate-400 border-slate-600/30',
+        'inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold tracking-wider uppercase border font-mono backdrop-blur-md clip-angular transition-transform hover:scale-105',
+        isToxicGreen && 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40 shadow-[0_0_12px_rgba(16,185,129,0.3)]',
+        isSymbiotePurple && 'bg-[#6D28D9]/20 text-[#A855F7] border-[#6D28D9]/40 shadow-[0_0_14px_rgba(109,40,217,0.35)]',
+        isCrimson && 'bg-[#E11D48]/20 text-[#E11D48] border-[#E11D48]/40 shadow-[0_0_14px_rgba(225,29,72,0.4)]',
+        isMutedGrey && 'bg-white/[0.03] text-[#5A5A6E] border-white/10',
         className
       )}
     >
       <span
         className={cn(
           'w-1.5 h-1.5 rounded-full',
-          isGreen && 'bg-[var(--accent-green)] shadow-[0_0_6px_var(--accent-green)] animate-pulse',
-          isPurple && 'bg-[var(--accent-purple)] shadow-[0_0_6px_var(--accent-purple)]',
-          isGrey && 'bg-slate-500'
+          isToxicGreen && 'bg-[#10B981] shadow-[0_0_8px_#10B981] animate-pulse',
+          isSymbiotePurple && 'bg-[#A855F7] shadow-[0_0_8px_#A855F7]',
+          isCrimson && 'bg-[#E11D48] shadow-[0_0_8px_#E11D48] animate-ping',
+          isMutedGrey && 'bg-[#5A5A6E]'
         )}
       />
       {status}

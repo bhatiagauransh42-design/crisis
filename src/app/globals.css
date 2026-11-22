@@ -1,82 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Futuristic Pinterest Cyber-Slate & Bio-Violet Palette */
-  --bg-primary: #0B0F14;
-  --bg-surface: #121820;
-  --bg-elevated: #18202A;
-  --bg-card: rgba(22, 29, 39, 0.75);
-  --bg-card-hover: rgba(30, 40, 53, 0.9);
+  /* Venom (Marvel Symbiote) Theme Tokens */
+  --bg-primary: #050507;
+  --bg-surface: #0b0b10;
+  --bg-elevated: #111118;
+  --bg-card: rgba(11, 11, 16, 0.85);
+  --bg-card-hover: rgba(18, 18, 26, 0.95);
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  /* Primary High-Contrast Emblems & Eyes */
+  --text-primary: #F5F5F5;
+  --text-secondary: #9E9EAE;
+  --text-muted: #5A5A6E;
+  --accent-white: #F5F5F5;
+  --accent-white-glow: rgba(245, 245, 245, 0.5);
 
-  /* Cyber Violet / Radiant Purple */
-  --accent-purple: #A855F7;
-  --accent-purple-glow: rgba(168, 85, 247, 0.35);
-  --accent-purple-hover: #9333EA;
+  /* Deep Symbiote Purple-Blue Glow (#3B1D6E to #6D28D9) */
+  --accent-purple-deep: #3B1D6E;
+  --accent-purple: #6D28D9;
+  --accent-purple-glow: rgba(109, 40, 217, 0.45);
+  --accent-purple-hover: #8B5CF6;
+  --accent-purple-plasma: #A855F7;
 
-  /* Emerald & Bio-Green */
-  --accent-green: #10B981;
-  --accent-green-glow: rgba(16, 185, 129, 0.35);
-  --accent-green-hover: #059669;
+  /* Sparing Toxic Green & Crimson Highlights for Alerts/CTAs */
+  --accent-toxic: #10B981;
+  --accent-toxic-glow: rgba(16, 185, 129, 0.4);
+  --accent-crimson: #E11D48;
+  --accent-crimson-glow: rgba(225, 29, 72, 0.45);
 
   /* Status Tokens */
   --status-active: #10B981;
-  --status-hold: #A855F7;
-  --status-closed: #64748B;
+  --status-hold: #8B5CF6;
+  --status-closed: #5A5A6E;
+  --status-critical: #E11D48;
 
-  /* Glassmorphism & Structural Slate Borders */
+  /* Glassmorphism & Structural Glowing Borders */
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(168, 85, 247, 0.35);
-  --border-emerald: rgba(16, 185, 129, 0.35);
-  --glass-specular: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(109, 40, 217, 0.5);
+  --border-white: rgba(245, 245, 245, 0.35);
+  --border-toxic: rgba(16, 185, 129, 0.4);
+  --border-crimson: rgba(225, 29, 72, 0.45);
 
-  --font-mono-crisis: 'JetBrains Mono', monospace;
+  /* Typography */
+  --font-display: 'Orbitron', 'Rajdhani', sans-serif;
+  --font-data: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Light Theme: Sleek Minimal Slate & Lavender */
-html.light {
-  --bg-primary: #F1F5F9;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --bg-card: rgba(255, 255, 255, 0.88);
-  --bg-card-hover: rgba(255, 255, 255, 0.98);
-
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
-
-  --accent-purple: #7C3AED;
-  --accent-purple-glow: rgba(124, 58, 237, 0.2);
-  --accent-purple-hover: #6D28D9;
-
-  --accent-green: #059669;
-  --accent-green-glow: rgba(5, 150, 105, 0.2);
-  --accent-green-hover: #047857;
-
-  --status-active: #059669;
-  --status-hold: #7C3AED;
-  --status-closed: #64748B;
-
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(124, 58, 237, 0.3);
-  --border-emerald: rgba(5, 150, 105, 0.3);
-  --glass-specular: rgba(0, 0, 0, 0.03);
-}
-
-body {
+/* Force dark symbiote mode */
+html, body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
+  font-family: var(--font-data);
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
   background-image: 
-    radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+    radial-gradient(at 15% 15%, rgba(59, 29, 110, 0.18) 0px, transparent 55%),
+    radial-gradient(at 85% 85%, rgba(109, 40, 217, 0.12) 0px, transparent 55%),
+    radial-gradient(at 50% 0%, rgba(245, 245, 245, 0.03) 0px, transparent 40%);
   background-attachment: fixed;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+/* Angular Cut-Corners (Venom Alien Geometry) */
+.clip-angular {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.clip-corner-tr {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.clip-corner-bl {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.clip-chamfer {
+  clip-path: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
 }
 
 /* 3D Dashboard Card Engine */
@@ -86,55 +121,101 @@ body {
 
 .card-3d {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
   transform-style: preserve-3d;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.25s ease,
               border-color 0.25s ease;
   box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.2),
-    0 10px 25px -3px rgba(0, 0, 0, 0.25),
-    0 0 0 1px rgba(255, 255, 255, 0.03);
+    0 4px 12px -2px rgba(0, 0, 0, 0.7),
+    0 16px 36px -6px rgba(5, 5, 7, 0.8),
+    0 0 1px 1px rgba(255, 255, 255, 0.04);
 }
 
 .card-3d:hover {
-  transform: perspective(1200px) translateY(-5px) translateZ(12px);
+  transform: perspective(1200px) translateY(-4px) translateZ(8px);
   border-color: var(--border-strong);
   box-shadow:
-    0 12px 30px -4px rgba(0, 0, 0, 0.4),
-    0 0 25px rgba(168, 85, 247, 0.15),
-    0 0 0 1px rgba(168, 85, 247, 0.3);
+    0 14px 40px -4px rgba(0, 0, 0, 0.8),
+    0 0 30px var(--accent-purple-glow),
+    0 0 0 1px rgba(109, 40, 217, 0.4);
 }
 
-.card-layer-base { transform: translateZ(0px); }
-.card-layer-mid { transform: translateZ(18px); }
-.card-layer-front { transform: translateZ(30px); }
-
-/* Custom Glow Accents */
+/* Symbiote Ink-Bleed and Glow Accents */
 .glow-purple {
-  box-shadow: 0 0 30px var(--accent-purple-glow), 0 0 1px var(--accent-purple);
+  box-shadow: 0 0 35px var(--accent-purple-glow), 0 0 1px var(--accent-purple);
   border-color: var(--border-strong) !important;
 }
 
-.glow-green {
-  box-shadow: 0 0 30px var(--accent-green-glow), 0 0 1px var(--accent-green);
-  border-color: var(--border-emerald) !important;
+.glow-white {
+  box-shadow: 0 0 30px var(--accent-white-glow), 0 0 1px var(--accent-white);
+  border-color: var(--border-white) !important;
 }
 
-/* Micro-dot grid pattern for background depth */
-.bg-grid-cyber {
-  background-size: 32px 32px;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+.glow-toxic {
+  box-shadow: 0 0 30px var(--accent-toxic-glow), 0 0 1px var(--accent-toxic);
+  border-color: var(--border-toxic) !important;
 }
 
-/* Accessibility: Respect Reduced Motion */
+.glow-crimson {
+  box-shadow: 0 0 30px var(--accent-crimson-glow), 0 0 1px var(--accent-crimson);
+  border-color: var(--border-crimson) !important;
+}
+
+/* Subtle Scanline Overlay */
+.scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.02),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.02)
+  );
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+}
+
+/* Glitch Flicker Keyframe */
+@keyframes symbiote-glitch {
+  0% { transform: translate(0); opacity: 1; }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, -1px); opacity: 0.95; }
+  80% { transform: translate(1px, 2px); }
+  100% { transform: translate(0); opacity: 1; }
+}
+
+.hover-glitch:hover {
+  animation: symbiote-glitch 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+/* Custom Scrollbar for Venom theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050507;
+}
+::-webkit-scrollbar-thumb {
+  background: #3B1D6E;
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6D28D9;
+}
+
+/* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .card-3d,
-  .card-3d:hover {
+  .card-3d:hover,
+  .hover-glitch:hover {
     transform: none !important;
+    animation: none !important;
     transition: none !important;
   }
 }

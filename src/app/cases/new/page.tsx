@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/Sidebar';
-import { ShieldCheck, AlertCircle, ArrowLeft, CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowLeft, CheckCircle2, Lock, Skull } from 'lucide-react';
 import Link from 'next/link';
 import { scanForPii } from '@/lib/pii-guard';
 
@@ -86,156 +86,157 @@ export default function RegisterNewCasePage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-primary)]">
+    <div className="flex min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto">
+      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono">
+        <div className="flex items-center gap-2 text-xs text-[#5A5A6E] font-mono">
           <Link href="/cases" className="hover:text-white transition-colors flex items-center gap-1">
             <ArrowLeft size={14} /> Back to Registry
           </Link>
           <span>/</span>
-          <span className="text-[var(--text-primary)]">Intake Registration</span>
+          <span className="text-white uppercase">Intake Registration</span>
         </div>
 
         {/* Header */}
-        <div className="border-b border-[var(--border-subtle)] pb-4">
+        <div className="border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Register New Crisis Case
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-wider uppercase text-white font-display flex items-center gap-2">
+              <Skull size={24} className="text-[#6D28D9]" />
+              Register New Symbiote Case
             </h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[var(--accent-green)]/15 text-[var(--accent-green)] border border-[var(--accent-green)]/35">
-              <Lock size={11} /> OPAQUE ID AUTO-ASSIGN
+            <span className="inline-flex items-center gap-1 px-3 py-1 text-[10px] font-mono uppercase bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/40 clip-angular">
+              <Lock size={11} /> OPAQUE CROCKFORD HASH
             </span>
           </div>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
+          <p className="text-xs text-[#9E9EAE] mt-1 font-data">
             All records are pseudonymised upon creation. Do not enter any real-world identity markers.
           </p>
         </div>
 
         {/* PII Alert Protocol Banner */}
-        <div className="p-4 rounded-xl bg-[var(--accent-purple)]/10 border border-[var(--accent-purple)]/30 flex items-start gap-3 text-xs">
-          <Sparkles size={18} className="text-[var(--accent-purple)] shrink-0 mt-0.5" />
+        <div className="p-4 bg-[#6D28D9]/10 border border-[#6D28D9]/30 flex items-start gap-3 text-xs clip-angular">
+          <ShieldCheck size={20} className="text-[#A855F7] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-[var(--accent-purple)]">
-              Strict Confidentiality Protocol
+            <p className="font-bold uppercase tracking-wider text-white font-display">
+              Strict Zero-PII Protocol Enforced
             </p>
-            <p className="text-[var(--text-secondary)] text-[11px] leading-relaxed">
+            <p className="text-[#9E9EAE] text-[11px] leading-relaxed font-data">
               Never record student names, phone numbers, email addresses, roll numbers, or residential addresses. The identity-to-Case-ID mapping strictly resides in offline departmental custody.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-200 flex items-center gap-3">
-            <AlertCircle size={18} className="text-red-400" />
-            <span>{error}</span>
+          <div className="p-4 bg-[#E11D48]/15 border border-[#E11D48]/40 text-xs text-red-200 flex items-center gap-3 clip-angular">
+            <AlertCircle size={18} className="text-[#E11D48]" />
+            <span className="font-mono">{error}</span>
           </div>
         )}
 
         {/* Registration Form Card */}
-        <form onSubmit={handleSubmit} className="card-3d p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="card-3d p-6 space-y-6 border border-white/10 clip-angular">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* Category Selector */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] font-display">
                 Crisis Category *
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all"
+                className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#6D28D9] transition-all clip-corner-tr font-data"
               >
-                <option value="Mental Health Support" className="bg-[#121820]">Mental Health Support</option>
-                <option value="Substance Triage" className="bg-[#121820]">Substance Triage</option>
-                <option value="Disaster Emergency" className="bg-[#121820]">Disaster Emergency</option>
-                <option value="Family Intervention" className="bg-[#121820]">Family Intervention</option>
-                <option value="Academic Distress" className="bg-[#121820]">Academic Distress</option>
-                <option value="Financial Emergency" className="bg-[#121820]">Financial Emergency</option>
-                <option value="Other Crisis" className="bg-[#121820]">Other Crisis</option>
+                <option value="Mental Health Support">Mental Health Support</option>
+                <option value="Substance Triage">Substance Triage</option>
+                <option value="Disaster Emergency">Disaster Emergency</option>
+                <option value="Family Intervention">Family Intervention</option>
+                <option value="Academic Distress">Academic Distress</option>
+                <option value="Financial Emergency">Financial Emergency</option>
+                <option value="Other Crisis">Other Crisis</option>
               </select>
             </div>
 
             {/* Severity Level */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] font-display">
                 Severity Level *
               </label>
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all font-mono"
+                className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#6D28D9] transition-all font-mono clip-corner-tr"
               >
-                <option value="Low" className="bg-[#121820]">Low - Standard Follow-up</option>
-                <option value="Medium" className="bg-[#121820]">Medium - Active Observation</option>
-                <option value="High" className="bg-[#121820]">High - Immediate Intervention</option>
-                <option value="Critical" className="bg-[#121820]">Critical - Emergency Response</option>
+                <option value="Low">Low - Standard Follow-up</option>
+                <option value="Medium">Medium - Active Observation</option>
+                <option value="High">High - Immediate Intervention</option>
+                <option value="Critical">Critical - Emergency Response</option>
               </select>
             </div>
           </div>
 
           {/* Assigned Coordinator Profile */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] font-display">
               Assigned Coordinator *
             </label>
             <select
               value={coordinatorId}
               onChange={(e) => setCoordinatorId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition-all font-mono"
+              className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#6D28D9] transition-all font-mono clip-corner-tr"
             >
               {coordinators.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#121820]">
+                <option key={c.id} value={c.id}>
                   {c.code} — {c.displayLabel}
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-[var(--text-muted)]">
+            <p className="text-[11px] text-[#5A5A6E] font-data">
               Coordinators are designated by operational identifiers only.
             </p>
           </div>
 
           {/* Intake Assessment Notes */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-between">
+            <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] flex items-center justify-between font-display">
               <span>Initial Intake Assessment (Optional)</span>
-              <span className="text-[10px] text-[var(--text-muted)] font-mono">Strictly Anonymized</span>
+              <span className="text-[10px] text-[#5A5A6E] font-mono">Strictly Anonymized</span>
             </label>
             <textarea
               rows={4}
               value={initialNotes}
               onChange={(e) => handleNotesChange(e.target.value)}
               placeholder="Record initial clinical observations, triage urgency, and general situation without personal names or contact identifiers..."
-              className={`w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-all leading-relaxed ${
+              className={`w-full px-3.5 py-2.5 bg-white/[0.04] border text-xs text-white placeholder-[#5A5A6E] focus:outline-none transition-all leading-relaxed clip-corner-tr font-data ${
                 piiWarnings.length > 0
-                  ? 'border-red-500 focus:border-red-500'
-                  : 'border-[var(--border-subtle)] focus:border-[var(--accent-purple)]'
+                  ? 'border-[#E11D48] focus:border-[#E11D48]'
+                  : 'border-white/10 focus:border-[#6D28D9]'
               }`}
             />
 
             {piiWarnings.map((warning, i) => (
-              <p key={i} className="text-xs text-red-400 flex items-center gap-1.5 font-medium">
+              <p key={i} className="text-xs text-[#E11D48] flex items-center gap-1.5 font-medium font-mono">
                 <AlertCircle size={14} /> {warning}
               </p>
             ))}
           </div>
 
           {/* Form Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
             <Link
               href="/cases"
-              className="px-4 py-2.5 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-white transition-all"
+              className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#9E9EAE] hover:text-white transition-all clip-corner-tr"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading || piiWarnings.length > 0}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-green)] text-white hover:brightness-110 transition-all shadow-[0_0_16px_var(--accent-purple-glow)] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#10B981] text-white hover:brightness-110 transition-all shadow-[0_0_20px_rgba(109,40,217,0.4)] disabled:opacity-50 cursor-pointer clip-angular"
             >
               <CheckCircle2 size={16} />
-              {loading ? 'Registering...' : 'Register Case in Matrix'}
+              {loading ? 'Bonding Record...' : 'Commit Case to Symbiote'}
             </button>
           </div>
         </form>

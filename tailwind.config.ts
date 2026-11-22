@@ -10,39 +10,49 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        crisis: {
-          bg: '#0B0F12',
-          surface: '#13181F',
-          card: '#181F28',
-          'card-hover': '#202936',
+        venom: {
+          black: '#050507',
+          dark: '#0B0B10',
+          elevated: '#111118',
+          card: 'rgba(11, 11, 16, 0.85)',
+          'card-hover': 'rgba(18, 18, 26, 0.95)',
           border: 'rgba(255, 255, 255, 0.08)',
-          'border-active': 'rgba(168, 85, 247, 0.4)',
+          'border-active': 'rgba(109, 40, 217, 0.5)',
           
-          // Green Matrix/Emerald Accents
-          emerald: '#10B981',
-          'emerald-glow': 'rgba(16, 185, 129, 0.25)',
-          neonGreen: '#00F5D4',
+          // White Venom Eyes / Emblem Accent
+          white: '#F5F5F5',
+          'white-glow': 'rgba(245, 245, 245, 0.5)',
           
-          // Cyber Violet / Electric Purple Accents
-          purple: '#A855F7',
-          'purple-glow': 'rgba(168, 85, 247, 0.3)',
+          // Deep Symbiote Purple-Blue Glow (#3B1D6E to #6D28D9)
+          purple: '#6D28D9',
+          'purple-deep': '#3B1D6E',
+          'purple-glow': 'rgba(109, 40, 217, 0.45)',
           violet: '#8B5CF6',
-          deepViolet: '#6D28D9',
+          plasma: '#A855F7',
           
-          // Slate & Muted Greys
-          slate: '#94A3B8',
-          grey: '#64748B',
-          muted: '#475569',
+          // Toxic Green and Crimson Sparing Highlights
+          toxic: '#10B981',
+          'toxic-glow': 'rgba(16, 185, 129, 0.4)',
+          crimson: '#E11D48',
+          'crimson-glow': 'rgba(225, 29, 72, 0.45)',
+          
+          // Slates & Symbiote Greys
+          slate: '#9E9EAE',
+          muted: '#5A5A6E',
         },
       },
       fontFamily: {
+        display: ['Orbitron', 'Rajdhani', 'sans-serif'],
+        data: ['Rajdhani', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Rajdhani', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        'neon-purple': '0 0 25px rgba(168, 85, 247, 0.25), 0 0 1px #A855F7',
-        'neon-green': '0 0 25px rgba(16, 185, 129, 0.25), 0 0 1px #10B981',
-        'card-cyber': '0 8px 32px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(255, 255, 255, 0.05)',
+        'venom-purple': '0 0 30px rgba(109, 40, 217, 0.4), 0 0 1px #6D28D9',
+        'venom-white': '0 0 30px rgba(245, 245, 245, 0.4), 0 0 1px #F5F5F5',
+        'venom-toxic': '0 0 30px rgba(16, 185, 129, 0.4), 0 0 1px #10B981',
+        'venom-crimson': '0 0 30px rgba(225, 29, 72, 0.45), 0 0 1px #E11D48',
+        'venom-panel': '0 16px 36px -6px rgba(5, 5, 7, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.04)',
       },
     },
   },

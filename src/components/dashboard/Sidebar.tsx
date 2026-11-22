@@ -10,13 +10,11 @@ import {
   Clock,
   Archive,
   Settings,
-  Sparkles,
-  Layers,
-  Moon,
-  Sun,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/venom/ThemeProvider';
+import { VenomLogo } from '@/components/venom/VenomLogo';
+import { AudioController } from '@/components/venom/AudioController';
 
 const navItems = [
   { label: 'Overview', href: '/', icon: LayoutDashboard },
@@ -29,35 +27,30 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { theme, toggleTheme, isTransitioning } = useTheme();
 
   return (
-    <aside className="w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] min-h-screen flex flex-col justify-between p-4 select-none relative z-20 backdrop-blur-2xl">
+    <aside className="w-64 border-r border-[#6D28D9]/25 bg-[#0B0B10]/95 min-h-screen flex flex-col justify-between p-4 select-none relative z-30 backdrop-blur-2xl">
       <div>
-        {/* Pinterest-Inspired Cyber Brand Header */}
-        <div className="flex items-center gap-3 px-3 py-4 mb-6 border-b border-[var(--border-subtle)]">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--accent-purple)] to-[var(--accent-green)] p-[1px] shadow-[0_0_16px_var(--accent-purple-glow)]">
-            <div className="w-full h-full bg-[#121820] rounded-[11px] flex items-center justify-center text-[var(--accent-green)]">
-              <Sparkles size={18} className="text-[var(--accent-green)]" />
-            </div>
-          </div>
+        {/* Venom Symbiote Brand Header */}
+        <div className="flex items-center gap-3 px-3 py-4 mb-6 border-b border-white/10 relative">
+          <VenomLogo size={38} />
           <div>
             <div className="flex items-center gap-1.5">
-              <h1 className="text-sm font-bold tracking-wider uppercase text-[var(--text-primary)]">
-                Crisis CMS
+              <h1 className="text-sm font-extrabold tracking-wider uppercase text-white font-display">
+                VENOM // CMS
               </h1>
-              <span className="text-[9px] px-1.5 py-0.2 rounded font-mono bg-[var(--accent-purple)]/20 text-[var(--accent-purple)] border border-[var(--accent-purple)]/30">
-                PRO
+              <span className="text-[9px] px-1.5 py-0.2 font-mono bg-[#6D28D9]/25 text-[#A855F7] border border-[#6D28D9]/40 clip-angular">
+                SYMBIOTE
               </span>
             </div>
-            <p className="text-[10px] text-[var(--text-muted)] tracking-widest font-mono">
-              SLATE MATRIX HUD
+            <p className="text-[10px] text-[#5A5A6E] tracking-widest font-mono uppercase">
+              Tactical Command
             </p>
           </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="space-y-1.5">
+        <nav className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
@@ -67,51 +60,42 @@ export function Sidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 group relative',
+                  'flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold tracking-wider uppercase transition-all duration-200 group relative clip-corner-tr',
                   isActive
-                    ? 'bg-gradient-to-r from-[var(--accent-purple)]/20 to-[var(--accent-green)]/10 text-[var(--text-primary)] border border-[var(--border-strong)] shadow-[0_0_18px_rgba(168,85,247,0.15)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
+                    ? 'bg-gradient-to-r from-[#6D28D9]/30 via-[#3B1D6E]/20 to-transparent text-white border-l-2 border-[#6D28D9] shadow-[0_0_20px_rgba(109,40,217,0.3)]'
+                    : 'text-[#9E9EAE] hover:text-white hover:bg-white/[0.04] border-l-2 border-transparent'
                 )}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-gradient-to-b from-[var(--accent-purple)] to-[var(--accent-green)] rounded-r-full" />
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]" />
                 )}
                 <Icon
                   size={16}
                   className={cn(
                     'transition-colors',
-                    isActive ? 'text-[var(--accent-green)]' : 'opacity-70 group-hover:text-[var(--accent-purple)]'
+                    isActive ? 'text-white drop-shadow-[0_0_6px_rgba(245,245,245,0.8)]' : 'opacity-70 group-hover:text-[#A855F7]'
                   )}
                 />
-                {item.label}
+                <span className="font-display text-[11px]">{item.label}</span>
               </Link>
             );
           })}
         </nav>
       </div>
 
-      {/* Footer Controls: Cyber Theme Toggle & Security Status */}
-      <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
-        <button
-          onClick={toggleTheme}
-          disabled={isTransitioning}
-          className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] transition-all border border-[var(--border-subtle)] cursor-pointer hover:border-[var(--accent-purple)]/40"
-        >
-          <span className="flex items-center gap-2">
-            {theme === 'dark' ? <Moon size={15} className="text-[var(--accent-purple)]" /> : <Sun size={15} className="text-[var(--accent-green)]" />}
-            <span>{theme === 'dark' ? 'Bio-Symbiote' : 'Clean Slate'}</span>
-          </span>
-          <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] border border-[var(--accent-purple)]/30">
-            Shift
-          </span>
-        </button>
+      {/* Footer Controls: Audio Ambient Synthesizer & Zero-PII Status */}
+      <div className="pt-4 border-t border-white/10 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-mono uppercase text-[#9E9EAE]">Audio Resonator</span>
+          <AudioController />
+        </div>
 
-        <div className="flex items-center justify-between px-3 text-[11px] text-[var(--text-muted)] font-mono">
+        <div className="flex items-center justify-between px-2 py-2 rounded bg-black/40 border border-white/5 text-[11px] text-[#5A5A6E] font-mono clip-corner-tr">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent-green)] shadow-[0_0_8px_var(--accent-green)] animate-pulse" />
-            <span>Zero-PII Guard</span>
+            <ShieldCheck size={14} className="text-[#10B981]" />
+            <span className="text-white/80">Zero-PII Guard</span>
           </div>
-          <span className="text-[var(--accent-green)] font-semibold text-[10px]">ACTIVE</span>
+          <span className="text-[#10B981] font-bold text-[10px] tracking-widest animate-pulse">ACTIVE</span>
         </div>
       </div>
     </aside>

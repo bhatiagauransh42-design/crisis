@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/venom/ThemeProvider';
+import { SymbioteBackground } from '@/components/venom/SymbioteBackground';
+import { SymbioteCursor } from '@/components/venom/SymbioteCursor';
 
 export const metadata: Metadata = {
-  title: 'CRISIS | Case Registry & Intervention System',
-  description: 'Digital Case Management and Progress Tracking Dashboard for Crisis Operations',
+  title: 'VENOM // Crisis Command Center',
+  description: 'Confidential Crisis Case Management and Symbiote Progress Tracking System',
 };
 
 export default function RootLayout({
@@ -14,7 +16,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="antialiased selection:bg-[#d71920]/30 selection:text-white">
+      <body className="antialiased selection:bg-[#6D28D9]/40 selection:text-white">
+        <SymbioteBackground />
+        <SymbioteCursor />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

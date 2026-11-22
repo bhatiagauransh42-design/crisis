@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShieldAlert, Lock, User, KeyRound, Sparkles } from 'lucide-react';
+import { Lock, User, KeyRound, Sparkles, Skull } from 'lucide-react';
 import { Card3D } from '@/components/ui/Card3D';
+import { VenomLogo } from '@/components/venom/VenomLogo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,79 +39,68 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background ambient lighting - Green & Purple cyber glow */}
-      <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--accent-purple)]/15 blur-[140px] pointer-events-none -top-24 -left-24" />
-      <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--accent-green)]/15 blur-[140px] pointer-events-none -bottom-24 -right-24" />
-
-      {/* Cyber Grid Pattern */}
-      <div 
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, #10B981 1px, transparent 0)',
-          backgroundSize: '32px 32px'
-        }}
-      />
+    <div className="min-h-screen bg-[#050507] flex items-center justify-center p-4 relative overflow-hidden select-none">
+      {/* Background ambient lighting - Venom Purple & Toxic Glow */}
+      <div className="absolute w-[500px] h-[500px] rounded-full bg-[#6D28D9]/20 blur-[150px] pointer-events-none -top-24 -left-24" />
+      <div className="absolute w-[500px] h-[500px] rounded-full bg-[#10B981]/15 blur-[150px] pointer-events-none -bottom-24 -right-24" />
 
       <div className="w-full max-w-md relative z-10">
-        <Card3D glow="purple" className="p-8 space-y-6 backdrop-blur-xl border border-white/10 shadow-2xl">
+        <Card3D glow="purple" className="p-8 space-y-6 backdrop-blur-2xl border border-[#6D28D9]/40 clip-angular shadow-[0_0_40px_rgba(109,40,217,0.35)]">
           {/* Header */}
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[var(--accent-purple)]/20 to-[var(--accent-green)]/20 border border-[var(--accent-purple)]/40 flex items-center justify-center text-[var(--accent-green)] mx-auto shadow-[0_0_25px_var(--accent-purple-glow)]">
-              <ShieldAlert size={28} className="text-[var(--accent-green)]" />
-            </div>
-            <h1 className="text-xl font-bold tracking-wider uppercase text-[var(--text-primary)]">
-              Crisis Command
+          <div className="text-center space-y-3">
+            <VenomLogo size={64} className="mx-auto" />
+            <h1 className="text-2xl font-black tracking-wider uppercase text-white font-display">
+              VENOM // COMMAND
             </h1>
-            <p className="text-xs text-[var(--accent-purple)] font-mono tracking-widest uppercase">
-              Restricted Terminal Access
+            <p className="text-xs text-[#A855F7] font-mono tracking-widest uppercase">
+              Restricted Symbiote Terminal
             </p>
           </div>
 
           {/* Security Notice */}
-          <div className="p-3.5 rounded-xl bg-white/[0.02] border border-[var(--border-subtle)] flex items-start gap-3 text-xs">
-            <Sparkles size={16} className="text-[var(--accent-green)] shrink-0 mt-0.5" />
-            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+          <div className="p-3.5 bg-white/[0.02] border border-white/10 flex items-start gap-3 text-xs clip-corner-tr">
+            <Sparkles size={16} className="text-[#10B981] shrink-0 mt-0.5" />
+            <p className="text-[11px] text-[#9E9EAE] leading-relaxed font-data">
               Strict Zero-PII Policy enforced. All terminal queries, case triage actions, and interventions are immutably audited.
             </p>
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs text-red-200 flex items-center gap-2">
-              <Lock size={14} className="text-red-400 shrink-0" />
-              <span>{error}</span>
+            <div className="p-3.5 bg-[#E11D48]/15 border border-[#E11D48]/40 text-xs text-red-200 flex items-center gap-2 clip-angular">
+              <Lock size={14} className="text-[#E11D48] shrink-0" />
+              <span className="font-mono">{error}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] font-display">
                 Operator Call-Sign
               </label>
               <div className="relative">
-                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5A6E]" />
                 <input
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-green)] transition-all font-mono"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/10 text-xs text-white placeholder-[#5A5A6E] focus:outline-none focus:border-[#10B981] transition-all font-mono clip-corner-tr"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#9E9EAE] font-display">
                 Security Passphrase
               </label>
               <div className="relative">
-                <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5A6E]" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--border-subtle)] text-xs text-white placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] transition-all font-mono"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/10 text-xs text-white placeholder-[#5A5A6E] focus:outline-none focus:border-[#6D28D9] transition-all font-mono clip-corner-tr"
                 />
               </div>
             </div>
@@ -118,16 +108,16 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl text-xs font-bold tracking-wider uppercase bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-green)] text-black hover:opacity-90 transition-all shadow-[0_0_20px_var(--accent-purple-glow)] cursor-pointer disabled:opacity-50 mt-2"
+              className="w-full py-3 text-xs font-black tracking-widest uppercase bg-gradient-to-r from-[#6D28D9] via-[#3B1D6E] to-[#10B981] text-white hover:brightness-125 transition-all shadow-[0_0_25px_rgba(109,40,217,0.5)] cursor-pointer disabled:opacity-50 mt-2 clip-angular font-display"
             >
-              {loading ? 'Authenticating Terminal...' : 'Authenticate Terminal'}
+              {loading ? 'Bonding Operator...' : 'Authenticate & Bond Terminal'}
             </button>
           </form>
 
           {/* Dev Quick Credentials */}
-          <div className="pt-4 border-t border-[var(--border-subtle)] text-center">
-            <p className="text-[10px] text-[var(--text-muted)] font-mono">
-              Quick Operator: <span className="text-[var(--accent-green)]">crisis_admin</span> / <span className="text-[var(--accent-purple)]">adminSecure123!</span>
+          <div className="pt-4 border-t border-white/10 text-center">
+            <p className="text-[10px] text-[#5A5A6E] font-mono">
+              Quick Operator: <span className="text-[#10B981]">crisis_admin</span> / <span className="text-[#A855F7]">adminSecure123!</span>
             </p>
           </div>
         </Card3D>
