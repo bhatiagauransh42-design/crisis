@@ -172,22 +172,8 @@ export default function OverviewDashboardPage() {
               </h1>
 
               <p className="text-xs md:text-sm text-[#9E9EAE] leading-relaxed font-data max-w-xl">
-                The Crisis Management Department deploys immutable audit tracking and strict Zero-PII sanitization. 
-                Interact with the 3D Symbiote Core on the right (drag in 360°, scroll to zoom, toggle wireframe topology).
+                The Crisis Management Department deploys immutable audit tracking and strict Zero-PII sanitization across all clinical interventions and active vectors.
               </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/cases"
-                  className="px-5 py-2.5 bg-[#6D28D9] hover:bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider clip-angular transition-all shadow-[0_0_15px_rgba(109,40,217,0.5)] inline-flex items-center gap-2 font-display"
-                >
-                  Inspect Case Registry ({cases.length})
-                  <ArrowUpRight size={14} />
-                </Link>
-                <div className="px-3.5 py-2 bg-black/60 border border-white/10 text-[11px] font-mono text-[#5A5A6E] clip-angular">
-                  DB: <span className="text-white/80">prisma/dev.db (SQLite)</span>
-                </div>
-              </div>
             </div>
 
             {/* Right 3D Venom Canvas */}

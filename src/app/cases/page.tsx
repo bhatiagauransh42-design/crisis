@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Search, Filter, Plus, ArrowRight, RefreshCw, FolderOpen, Skull } from 'lucide-react';
+import { Search, Filter, Plus, ArrowRight, FolderOpen } from 'lucide-react';
 import Link from 'next/link';
 
 interface CaseItem {
@@ -130,14 +130,6 @@ export default function AllCasesPage() {
                 <option value="Family Intervention">Family</option>
               </select>
             </div>
-
-            <button
-              onClick={fetchCases}
-              title="Refresh records"
-              className="p-2 border border-white/10 hover:bg-white/[0.05] text-[#9E9EAE] hover:text-[#10B981] transition-all cursor-pointer clip-corner-tr"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            </button>
           </div>
         </div>
 
