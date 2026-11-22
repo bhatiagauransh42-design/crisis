@@ -20,8 +20,8 @@ export async function GET(request: NextRequest) {
     if (coordinatorId && coordinatorId !== 'All') where.coordinatorId = coordinatorId;
     if (search) {
       where.OR = [
-        { caseId: { contains: search, mode: 'insensitive' } },
-        { category: { contains: search, mode: 'insensitive' } },
+        { caseId: { contains: search } },
+        { category: { contains: search } },
       ];
     }
 

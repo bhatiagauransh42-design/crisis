@@ -1,13 +1,13 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 generator client {
   provider = "prisma-client-js"
 }
 
-// 1. Users (1-2 authorized operators)
+// 1. Users (Authorized operators)
 model User {
   id            String    @id @default(uuid())
   username      String    @unique
@@ -69,7 +69,7 @@ model Case {
   @@index([status])
   @@index([category])
   @@index([coordinatorId])
-  @@index([createdAt(sort: Desc)])
+  @@index([createdAt])
   @@map("cases")
 }
 
@@ -77,16 +77,16 @@ model Case {
 model Intervention {
   id               String   @id @default(uuid())
   caseId           String   @map("case_id")
-  interventionType String   @map("intervention_type") // Counseling, Referral, Welfare Check, Emergency Support, etc.
-  description      String   @db.Text
-  outcome          String?  @db.Text
+  interventionType String   @map("intervention_type")
+  description      String
+  outcome          String?
   createdById      String   @map("created_by_id")
   createdAt        DateTime @default(now()) @map("created_at")
 
   case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
   createdBy User @relation("InterventionCreatedBy", fields: [createdById], references: [id])
 
-  @@index([caseId, createdAt(sort: Desc)])
+  @@index([caseId, createdAt])
   @@map("interventions")
 }
 
@@ -94,7 +94,7 @@ model Intervention {
 model ProgressUpdate {
   id          String   @id @default(uuid())
   caseId      String   @map("case_id")
-  notes       String   @db.Text
+  notes       String
   rating      String?  // Improving, Stable, Declining, Resolved
   createdById String   @map("created_by_id")
   createdAt   DateTime @default(now()) @map("created_at")
@@ -102,7 +102,7 @@ model ProgressUpdate {
   case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
   createdBy User @relation("ProgressCreatedBy", fields: [createdById], references: [id])
 
-  @@index([caseId, createdAt(sort: Desc)])
+  @@index([caseId, createdAt])
   @@map("progress_updates")
 }
 
@@ -111,10 +111,10 @@ model FollowUp {
   id              String    @id @default(uuid())
   caseId          String    @map("case_id")
   scheduledDate   DateTime  @map("scheduled_date")
-  notes           String?   @db.Text
+  notes           String?
   isCompleted     Boolean   @default(false) @map("is_completed")
   completedAt     DateTime? @map("completed_at")
-  completionNotes String?   @map("completion_notes") @db.Text
+  completionNotes String?   @map("completion_notes")
   createdById     String    @map("created_by_id")
   createdAt       DateTime  @default(now()) @map("created_at")
 
@@ -132,14 +132,14 @@ model CaseStatusHistory {
   caseId         String   @map("case_id")
   previousStatus String?  @map("previous_status")
   newStatus      String   @map("new_status")
-  reason         String?  @db.Text
+  reason         String?
   changedById    String   @map("changed_by_id")
   changedAt      DateTime @default(now()) @map("changed_at")
 
   case      Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
   changedBy User @relation("StatusChangedBy", fields: [changedById], references: [id])
 
-  @@index([caseId, changedAt(sort: Desc)])
+  @@index([caseId, changedAt])
   @@map("case_status_history")
 }
 
@@ -149,9 +149,9 @@ model ClosureRecord {
   caseId            String   @unique @map("case_id")
   closureDate       DateTime @default(now()) @map("closure_date")
   outcome           String   // Resolved, Referred Out, Client Stabilized, Services Completed, Other
-  reason            String   @db.Text
-  finalObservations String?  @map("final_observations") @db.Text
-  concludingNotes   String?  @map("concluding_notes") @db.Text
+  reason            String
+  finalObservations String?  @map("final_observations")
+  concludingNotes   String?  @map("concluding_notes")
   closedById        String   @map("closed_by_id")
   createdAt         DateTime @default(now()) @map("created_at")
 
@@ -163,22 +163,22 @@ model ClosureRecord {
 
 // 9. Audit Logs (Immutable, append-only)
 model AuditLog {
-  id             BigInt   @id @default(autoincrement())
+  id             Int      @id @default(autoincrement())
   occurredAt     DateTime @default(now()) @map("occurred_at")
   actorId        String?  @map("actor_id")
   action         String   // INSERT, UPDATE, DELETE, ACCESS, LOGIN, LOGIN_FAILED, LOGOUT, EXPORT
   targetTable    String   @map("target_table")
   targetRecordId String?  @map("target_record_id")
-  oldData        Json?    @map("old_data")
-  newData        Json?    @map("new_data")
+  oldData        String?  @map("old_data")
+  newData        String?  @map("new_data")
   clientIp       String?  @map("client_ip")
   userAgent      String?  @map("user_agent")
-  details        String?  @db.Text
+  details        String?
 
   actor User? @relation(fields: [actorId], references: [id])
 
-  @@index([occurredAt(sort: Desc)])
-  @@index([actorId, occurredAt(sort: Desc)])
+  @@index([occurredAt])
+  @@index([actorId, occurredAt])
   @@index([targetTable, targetRecordId])
   @@map("audit_logs")
 }

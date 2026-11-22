@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { StatCard } from '@/components/ui/Card3D';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -15,6 +15,7 @@ import {
   Cpu,
   Lock,
   Skull,
+  FolderPlus,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -26,30 +27,101 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-const chartData = [
-  { cycle: 'W1', cases: 18, resolved: 12 },
-  { cycle: 'W2', cases: 24, resolved: 16 },
-  { cycle: 'W3', cases: 31, resolved: 22 },
-  { cycle: 'W4', cases: 28, resolved: 20 },
-  { cycle: 'W5', cases: 42, resolved: 31 },
-  { cycle: 'W6', cases: 39, resolved: 33 },
-  { cycle: 'W7', cases: 48, resolved: 38 },
-];
+interface CaseRecord {
+  id: string;
+  caseId: string;
+  category: string;
+  status: string;
+  severity: string;
+  createdAt: string;
+  updatedAt: string;
+  coordinator?: {
+    code: string;
+    displayLabel: string;
+  };
+  _count?: {
+    interventions: number;
+    progressUpdates: number;
+    followUps: number;
+  };
+}
 
 export default function OverviewDashboardPage() {
+  const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadCases() {
+      try {
+        const res = await fetch('/api/cases');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          setCases(json.data);
+        }
+      } catch (err) {
+        console.error('Failed to load live database cases:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadCases();
+  }, []);
+
+  // Compute live metrics strictly from database records (Zero Generic Data)
+  const activeCount = cases.filter((c) => c.status === 'Active').length;
+  const stabilizedCount = cases.filter((c) => c.status === 'Closed').length;
+  const onHoldCount = cases.filter((c) => c.status === 'On Hold').length;
+  const criticalCount = cases.filter((c) => c.severity === 'Critical' && c.status !== 'Closed').length;
+
   const stats = [
-    { label: 'Active Pipeline', value: '48', icon: <Activity size={18} className="text-[#A855F7]" />, trend: '+4 this cycle', tagColor: 'purple' as const, glow: 'purple' as const },
-    { label: 'Stabilized Cases', value: '29', icon: <ShieldCheck size={18} className="text-[#10B981]" />, trend: '94% Success', tagColor: 'green' as const, glow: 'green' as const },
-    { label: 'Pending Assessment', value: '11', icon: <Cpu size={18} className="text-white" />, trend: 'Awaiting triage', tagColor: 'white' as const, glow: 'white' as const },
-    { label: 'Critical Escalate', value: '03', icon: <Zap size={18} className="text-[#E11D48]" />, trend: 'Immediate Action', tagColor: 'crimson' as const, glow: 'crimson' as const },
+    {
+      label: 'Active Pipeline',
+      value: activeCount,
+      icon: <Activity size={18} className="text-[#A855F7]" />,
+      trend: `${activeCount} live cases`,
+      tagColor: 'purple' as const,
+      glow: activeCount > 0 ? ('purple' as const) : ('none' as const),
+    },
+    {
+      label: 'Stabilized Cases',
+      value: stabilizedCount,
+      icon: <ShieldCheck size={18} className="text-[#10B981]" />,
+      trend: `${stabilizedCount} closed`,
+      tagColor: 'green' as const,
+      glow: stabilizedCount > 0 ? ('green' as const) : ('none' as const),
+    },
+    {
+      label: 'Pending Assessment',
+      value: onHoldCount,
+      icon: <Cpu size={18} className="text-white" />,
+      trend: `${onHoldCount} on hold`,
+      tagColor: 'white' as const,
+      glow: onHoldCount > 0 ? ('white' as const) : ('none' as const),
+    },
+    {
+      label: 'Critical Escalate',
+      value: criticalCount,
+      icon: <Zap size={18} className="text-[#E11D48]" />,
+      trend: criticalCount > 0 ? 'Immediate Action' : 'Clear',
+      tagColor: 'crimson' as const,
+      glow: criticalCount > 0 ? ('crimson' as const) : ('none' as const),
+    },
   ];
 
-  const recentCases = [
-    { id: 'CRS-7K3NPR', category: 'Mental Health Support', coordinator: 'COORD-A1', status: 'Active', updated: '24 mins ago', severity: 'High' },
-    { id: 'CRS-9W2MBL', category: 'Substance Triage', coordinator: 'COORD-B2', status: 'On Hold', updated: '2 hours ago', severity: 'Critical' },
-    { id: 'CRS-4P8LQZ', category: 'Disaster Emergency', coordinator: 'COORD-A1', status: 'Active', updated: 'Yesterday', severity: 'Medium' },
-    { id: 'CRS-3K1TVX', category: 'Family Intervention', coordinator: 'COORD-C3', status: 'Closed', updated: '3 days ago', severity: 'Low' },
-  ];
+  // Dynamic Chart Data derived from actual database records
+  const chartData = cases.length > 0
+    ? [
+        { cycle: 'Intake', cases: cases.length, resolved: stabilizedCount },
+        { cycle: 'Active', cases: activeCount, resolved: stabilizedCount },
+      ]
+    : [
+        { cycle: 'W1', cases: 0, resolved: 0 },
+        { cycle: 'W2', cases: 0, resolved: 0 },
+        { cycle: 'W3', cases: 0, resolved: 0 },
+        { cycle: 'Live', cases: 0, resolved: 0 },
+      ];
+
+  const recentCases = cases.slice(0, 5);
 
   return (
     <div className="flex min-h-screen bg-[#050507]">
@@ -70,14 +142,14 @@ export default function OverviewDashboardPage() {
               </span>
             </div>
             <p className="text-xs text-[#9E9EAE] font-data">
-              Real-time pseudonymised case telemetry, biological intervention velocity, and continuous follow-up tracking.
+              Real-time pseudonymised case telemetry, SQLite persistent free database, and append-only audits.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <Link
               href="/cases/new"
-              className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] via-[#3B1D6E] to-[#10B981] text-white hover:brightness-125 transition-all shadow-[0_0_25px_rgba(109,40,217,0.45)] clip-angular cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] via-[#3B1D6E] to-[#10B981] text-white hover:brightness-125 transition-all shadow-[0_0_25px_rgba(109,40,217,0.45)] clip-angular cursor-pointer font-display"
             >
               <Plus size={16} />
               Register New Case
@@ -92,7 +164,7 @@ export default function OverviewDashboardPage() {
             <div className="lg:col-span-7 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/[0.04] border border-white/10 text-xs font-mono text-white/80 clip-angular">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shadow-[0_0_8px_#10B981]" />
-                VENOM SYMBIONT // NEURAL TELEMETRY LINKED
+                PERSISTENT SQLITE DATABASE // FREE LOCAL STORAGE ACTIVE
               </div>
 
               <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white font-display">
@@ -101,7 +173,7 @@ export default function OverviewDashboardPage() {
 
               <p className="text-xs md:text-sm text-[#9E9EAE] leading-relaxed font-data max-w-xl">
                 The Crisis Management Department deploys immutable audit tracking and strict Zero-PII sanitization. 
-                Interact with the 3D Symbiote Core on the right (follows mouse cursor, responsive rim lighting, and idle breathing).
+                Interact with the 3D Symbiote Core on the right (drag in 360°, scroll to zoom, toggle wireframe topology).
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -109,11 +181,11 @@ export default function OverviewDashboardPage() {
                   href="/cases"
                   className="px-5 py-2.5 bg-[#6D28D9] hover:bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider clip-angular transition-all shadow-[0_0_15px_rgba(109,40,217,0.5)] inline-flex items-center gap-2 font-display"
                 >
-                  Inspect Case Registry
+                  Inspect Case Registry ({cases.length})
                   <ArrowUpRight size={14} />
                 </Link>
                 <div className="px-3.5 py-2 bg-black/60 border border-white/10 text-[11px] font-mono text-[#5A5A6E] clip-angular">
-                  GLB: <span className="text-white/80">/public/models/venom.glb</span>
+                  DB: <span className="text-white/80">prisma/dev.db (SQLite)</span>
                 </div>
               </div>
             </div>
@@ -131,7 +203,7 @@ export default function OverviewDashboardPage() {
             <StatCard
               key={idx}
               label={s.label}
-              value={s.value}
+              value={loading ? '...' : s.value}
               icon={s.icon}
               trend={s.trend}
               glow={s.glow}
@@ -148,12 +220,12 @@ export default function OverviewDashboardPage() {
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2 font-display">
                   <TrendingUp size={16} className="text-[#A855F7]" />
-                  Symbiote Resolution Velocity
+                  Resolution Velocity Matrix
                 </h3>
-                <p className="text-xs text-[#5A5A6E] font-data">Cumulative case intake vs successful resolution velocity</p>
+                <p className="text-xs text-[#5A5A6E] font-data">Real-time database resolution metric</p>
               </div>
               <span className="text-[10px] font-mono px-2.5 py-1 bg-[#6D28D9]/20 text-[#A855F7] border border-[#6D28D9]/40 clip-angular">
-                7-WEEK TIMELINE
+                LIVE METRICS
               </span>
             </div>
 
@@ -219,7 +291,7 @@ export default function OverviewDashboardPage() {
                     Zero PII Extraction
                   </div>
                   <p className="text-[11px] text-[#9E9EAE] leading-relaxed font-data">
-                    Real-time regex filters strip student contact info, email addresses, and phone numbers.
+                    Real-time regex filters strip student contact info, email addresses, and phone numbers before write.
                   </p>
                 </div>
 
@@ -229,7 +301,7 @@ export default function OverviewDashboardPage() {
                     Immutable Clinical Log
                   </div>
                   <p className="text-[11px] text-[#9E9EAE] leading-relaxed font-data">
-                    Progress interventions are cryptographically stamped with non-sequential Base32 identifiers.
+                    Progress interventions are cryptographically stamped with non-sequential Crockford Base32 identifiers.
                   </p>
                 </div>
               </div>
@@ -237,10 +309,10 @@ export default function OverviewDashboardPage() {
 
             <div className="pt-4 border-t border-white/10 mt-6">
               <div className="flex items-center justify-between text-[11px] text-[#5A5A6E] font-mono">
-                <span>Security Engine</span>
+                <span>Free Storage</span>
                 <span className="text-[#10B981] font-bold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping inline-block" />
-                  SYNCHRONIZED
+                  SQLITE ONLINE
                 </span>
               </div>
             </div>
@@ -255,52 +327,85 @@ export default function OverviewDashboardPage() {
                 <Activity size={16} className="text-[#A855F7]" />
                 Live Operational Feed
               </h3>
-              <p className="text-xs text-[#5A5A6E] font-data">Opaque identifier tracking</p>
+              <p className="text-xs text-[#5A5A6E] font-data">
+                {cases.length === 0 ? 'Zero generic records on file' : `Displaying ${recentCases.length} of ${cases.length} database records`}
+              </p>
             </div>
-            <Link
-              href="/cases"
-              className="text-xs font-bold text-[#10B981] hover:underline inline-flex items-center gap-1 font-mono uppercase tracking-wider"
-            >
-              All registry records <ArrowUpRight size={14} />
-            </Link>
+            {cases.length > 0 && (
+              <Link
+                href="/cases"
+                className="text-xs font-bold text-[#10B981] hover:underline inline-flex items-center gap-1 font-mono uppercase tracking-wider"
+              >
+                All registry records <ArrowUpRight size={14} />
+              </Link>
+            )}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#5A5A6E] font-mono">
-                  <th className="pb-3">Case ID</th>
-                  <th className="pb-3">Category</th>
-                  <th className="pb-3">Coordinator</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right">Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-xs">
-                {recentCases.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="hover:bg-white/[0.04] transition-colors cursor-pointer group"
-                  >
-                    <td className="py-3.5 font-mono font-bold text-white group-hover:text-[#A855F7] transition-colors">
-                      <Link href={`/cases/${c.id}`} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9] group-hover:bg-white shadow-[0_0_6px_#6D28D9]" />
-                        {c.id}
-                      </Link>
-                    </td>
-                    <td className="py-3.5 text-[#9E9EAE] font-data">{c.category}</td>
-                    <td className="py-3.5 font-mono text-[11px] text-[#5A5A6E]">{c.coordinator}</td>
-                    <td className="py-3.5">
-                      <StatusBadge status={c.status} />
-                    </td>
-                    <td className="py-3.5 text-right font-mono text-[11px] text-[#5A5A6E]">
-                      {c.updated}
-                    </td>
+          {loading ? (
+            <div className="py-12 text-center text-[#5A5A6E] font-mono text-xs">
+              Connecting to local SQLite database...
+            </div>
+          ) : cases.length === 0 ? (
+            <div className="py-12 text-center space-y-4 border border-dashed border-white/10 p-8 clip-corner-tr bg-white/[0.01]">
+              <div className="w-12 h-12 bg-[#6D28D9]/20 border border-[#6D28D9]/40 flex items-center justify-center text-[#A855F7] mx-auto clip-angular shadow-[0_0_15px_rgba(109,40,217,0.3)]">
+                <FolderPlus size={24} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-bold uppercase tracking-wider text-white font-display">
+                  No Active Crisis Cases on Record
+                </p>
+                <p className="text-xs text-[#9E9EAE] max-w-sm mx-auto font-data">
+                  The SQLite database is active and completely clean. All generic sample records have been purged. Register your first case to initiate intake.
+                </p>
+              </div>
+              <Link
+                href="/cases/new"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-[#6D28D9] hover:bg-[#8B5CF6] text-white clip-angular transition-all shadow-[0_0_15px_rgba(109,40,217,0.4)]"
+              >
+                <Plus size={14} />
+                Register First Case
+              </Link>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#5A5A6E] font-mono">
+                    <th className="pb-3">Case ID</th>
+                    <th className="pb-3">Category</th>
+                    <th className="pb-3">Coordinator</th>
+                    <th className="pb-3">Status</th>
+                    <th className="pb-3 text-right">Timestamp</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-xs">
+                  {recentCases.map((c) => (
+                    <tr
+                      key={c.id}
+                      className="hover:bg-white/[0.04] transition-colors cursor-pointer group"
+                    >
+                      <td className="py-3.5 font-mono font-bold text-white group-hover:text-[#A855F7] transition-colors">
+                        <Link href={`/cases/${c.caseId}`} className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9] group-hover:bg-white shadow-[0_0_6px_#6D28D9]" />
+                          {c.caseId}
+                        </Link>
+                      </td>
+                      <td className="py-3.5 text-[#9E9EAE] font-data">{c.category}</td>
+                      <td className="py-3.5 font-mono text-[11px] text-[#5A5A6E]">
+                        {c.coordinator?.code || 'UNASSIGNED'}
+                      </td>
+                      <td className="py-3.5">
+                        <StatusBadge status={c.status} />
+                      </td>
+                      <td className="py-3.5 text-right font-mono text-[11px] text-[#5A5A6E]">
+                        {new Date(c.updatedAt || c.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </main>
     </div>

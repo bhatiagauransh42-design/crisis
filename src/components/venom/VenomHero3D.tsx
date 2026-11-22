@@ -391,7 +391,7 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
       <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 px-3 py-1 bg-[#0b0b10]/90 border border-white/10 backdrop-blur-md clip-angular">
           <span className="w-2 h-2 rounded-full bg-[#00F5D4] animate-pulse shadow-[0_0_8px_#00F5D4]" />
-          <span className="text-[10px] font-mono text-white uppercase tracking-wider font-bold">
+          <span suppressHydrationWarning className="text-[10px] font-mono text-white uppercase tracking-wider font-bold">
             HIGH-POLY VENOM // {polyCount.toLocaleString()} VERTS
           </span>
         </div>

@@ -4,13 +4,9 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('--- CRISIS SYSTEM SEEDING STARTED ---');
+  console.log('--- INITIALIZING CLEAN CRISIS SQLITE DATABASE ---');
 
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('FATAL: Seed script cannot run in production environment.');
-  }
-
-  // 1. Clear existing records for clean development state
+  // 1. Clear any old data for a pristine clean slate (Zero Generic Cases)
   await prisma.auditLog.deleteMany({});
   await prisma.closureRecord.deleteMany({});
   await prisma.followUp.deleteMany({});
@@ -21,7 +17,7 @@ async function main() {
   await prisma.coordinator.deleteMany({});
   await prisma.user.deleteMany({});
 
-  // 2. Create Authorized System Operators (Zero PII - role accounts)
+  // 2. Create Authorized System Operators (Role-based access, zero PII)
   const salt = await bcrypt.genSalt(10);
   const adminPasswordHash = await bcrypt.hash('adminSecure123!', salt);
   const coordPasswordHash = await bcrypt.hash('coordSecure123!', salt);
@@ -34,7 +30,7 @@ async function main() {
     },
   });
 
-  const coordUser = await prisma.user.create({
+  await prisma.user.create({
     data: {
       username: 'crisis_coordinator',
       passwordHash: coordPasswordHash,
@@ -42,170 +38,46 @@ async function main() {
     },
   });
 
-  console.log('✓ Created authorized system users.');
+  console.log('✓ Created authorized operator credentials.');
 
-  // 3. Create Anonymous Coordinator Profiles
-  const coordAlpha = await prisma.coordinator.create({
-    data: {
-      code: 'COORD-A1',
-      displayLabel: 'Coordinator Alpha',
-      department: 'Mental Health Triage',
-    },
+  // 3. Create Anonymous Coordinator Profiles for Case Intake
+  await prisma.coordinator.createMany({
+    data: [
+      {
+        id: 'coord-1',
+        code: 'COORD-A1',
+        displayLabel: 'Coordinator Alpha',
+        department: 'Crisis Intervention Unit',
+      },
+      {
+        id: 'coord-2',
+        code: 'COORD-B2',
+        displayLabel: 'Coordinator Beta',
+        department: 'Mental Health Triage',
+      },
+      {
+        id: 'coord-3',
+        code: 'COORD-C3',
+        displayLabel: 'Coordinator Gamma',
+        department: 'Emergency & Resource Dispatch',
+      },
+    ],
   });
 
-  const coordBeta = await prisma.coordinator.create({
-    data: {
-      code: 'COORD-B2',
-      displayLabel: 'Coordinator Beta',
-      department: 'Crisis Intervention Unit',
-    },
-  });
+  console.log('✓ Created anonymous coordinator call-signs (COORD-A1, COORD-B2, COORD-C3).');
 
-  const coordGamma = await prisma.coordinator.create({
-    data: {
-      code: 'COORD-C3',
-      displayLabel: 'Coordinator Gamma',
-      department: 'Emergency & Resource Dispatch',
-    },
-  });
-
-  console.log('✓ Created anonymous coordinator profiles.');
-
-  // 4. Create Initial Cases (Opaque Case IDs with strictly zero PII)
-  const case1 = await prisma.case.create({
-    data: {
-      caseId: 'CRS-7K3NPR',
-      category: 'Mental Health Support',
-      status: 'Active',
-      severity: 'High',
-      coordinatorId: coordAlpha.id,
-      createdById: adminUser.id,
-      interventions: {
-        create: [
-          {
-            interventionType: 'Crisis Triage Session',
-            description: 'Conducted initial non-identifiable distress intake and safety assessment protocol.',
-            outcome: 'De-escalation protocol completed successfully.',
-            createdById: coordUser.id,
-          },
-        ],
-      },
-      progressUpdates: {
-        create: [
-          {
-            notes: 'Follow-up intake reveals stabilization after primary emergency counseling referral.',
-            rating: 'Improving',
-            createdById: coordUser.id,
-          },
-        ],
-      },
-      followUps: {
-        create: [
-          {
-            scheduledDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // In 2 days
-            notes: 'Secondary wellness confirmation follow-up.',
-            isCompleted: false,
-            createdById: coordUser.id,
-          },
-        ],
-      },
-      statusHistory: {
-        create: [
-          {
-            previousStatus: null,
-            newStatus: 'Active',
-            reason: 'Initial case intake registration.',
-            changedById: adminUser.id,
-          },
-        ],
-      },
-    },
-  });
-
-  const case2 = await prisma.case.create({
-    data: {
-      caseId: 'CRS-9W2MBL',
-      category: 'Substance Triage',
-      status: 'On Hold',
-      severity: 'Critical',
-      coordinatorId: coordBeta.id,
-      createdById: coordUser.id,
-      interventions: {
-        create: [
-          {
-            interventionType: 'Partner Detox Resource Referral',
-            description: 'Initiated referral with specialized regional rehabilitation partner.',
-            outcome: 'Pending intake slot confirmation from facility.',
-            createdById: coordUser.id,
-          },
-        ],
-      },
-      followUps: {
-        create: [
-          {
-            scheduledDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // Overdue by 1 day
-            notes: 'Facility coordinator confirmation check.',
-            isCompleted: false,
-            createdById: coordUser.id,
-          },
-        ],
-      },
-      statusHistory: {
-        create: [
-          {
-            previousStatus: 'Active',
-            newStatus: 'On Hold',
-            reason: 'Awaiting specialized facility intake capacity.',
-            changedById: coordUser.id,
-          },
-        ],
-      },
-    },
-  });
-
-  const case3 = await prisma.case.create({
-    data: {
-      caseId: 'CRS-3K1TVX',
-      category: 'Family Intervention',
-      status: 'Closed',
-      severity: 'Medium',
-      coordinatorId: coordGamma.id,
-      createdById: adminUser.id,
-      closureRecord: {
-        create: {
-          outcome: 'Resolved',
-          reason: 'All designated safety milestones fulfilled and sustained support plan operational.',
-          finalObservations: 'Individual has reported stability and continuous external support network access.',
-          concludingNotes: 'Formal closure signed off with institutional oversight.',
-          closedById: adminUser.id,
-        },
-      },
-      statusHistory: {
-        create: [
-          {
-            previousStatus: 'Active',
-            newStatus: 'Closed',
-            reason: 'Intervention outcomes met.',
-            changedById: adminUser.id,
-          },
-        ],
-      },
-    },
-  });
-
-  // 5. Initial Audit Log
+  // 4. Initial Audit Log
   await prisma.auditLog.create({
     data: {
       actorId: adminUser.id,
-      action: 'INSERT',
-      targetTable: 'cases',
-      targetRecordId: case1.caseId,
-      details: 'Synthetic development environment seed executed successfully.',
+      action: 'LOGIN',
+      targetTable: 'system',
+      targetRecordId: 'INIT',
+      details: 'Fresh clean database initialized with absolute zero generic cases.',
     },
   });
 
-  console.log('✓ Created seed cases, interventions, progress updates, follow-ups, and closures.');
-  console.log('--- SEEDING COMPLETE: Zero PII, Full Relational Integrity ---');
+  console.log('✓ Database ready with ABSOLUTE ZERO generic data.');
 }
 
 main()
@@ -216,4 +88,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-
