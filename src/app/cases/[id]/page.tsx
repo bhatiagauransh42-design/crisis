@@ -224,9 +224,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen bg-[#050507]">
+      <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
         <Sidebar />
-        <main className="flex-1 p-12 text-center text-[#5A5A6E] font-mono text-xs flex items-center justify-center">
+        <main className="flex-1 p-6 sm:p-12 text-center text-[#5A5A6E] font-mono text-xs flex items-center justify-center w-full">
           <div className="space-y-3">
             <div className="w-10 h-10 border-2 border-[#6D28D9] border-t-white rounded-full animate-spin mx-auto shadow-[0_0_15px_#6D28D9]" />
             <p className="tracking-widest uppercase">Bonding dossier telemetry...</p>
@@ -238,9 +238,9 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
 
   if (!caseData) {
     return (
-      <div className="flex min-h-screen bg-[#050507]">
+      <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
         <Sidebar />
-        <main className="flex-1 p-12 text-center space-y-4">
+        <main className="flex-1 p-6 sm:p-12 text-center space-y-4 w-full">
           <p className="text-sm font-mono text-[#E11D48] uppercase tracking-wider font-bold">Case identifier not found in matrix.</p>
           <Link href="/cases" className="text-xs text-[#A855F7] hover:underline uppercase tracking-wider font-mono">
             Return to registry
@@ -303,10 +303,10 @@ export default function CaseDetailsPage({ params }: CaseDetailProps) {
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
   return (
-    <div className="flex min-h-screen bg-[#050507]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-6xl mx-auto">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto max-w-6xl mx-auto w-full">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#5A5A6E] font-mono">
           <Link href="/cases" className="hover:text-white transition-colors flex items-center gap-1">

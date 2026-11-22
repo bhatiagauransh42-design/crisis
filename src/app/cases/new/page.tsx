@@ -86,10 +86,10 @@ export default function RegisterNewCasePage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#050507]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto w-full">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#5A5A6E] font-mono">
           <Link href="/cases" className="hover:text-white transition-colors flex items-center gap-1">

@@ -9,10 +9,10 @@ import { VenomLogo } from '@/components/venom/VenomLogo';
 
 export default function SettingsPage() {
   return (
-    <div className="flex min-h-screen bg-[#050507]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto max-w-4xl mx-auto w-full">
         <div className="border-b border-white/10 pb-4 flex items-center justify-between">
           <div>
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-wider uppercase text-white font-display flex items-center gap-2">

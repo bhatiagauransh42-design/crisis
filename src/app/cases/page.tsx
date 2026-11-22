@@ -62,10 +62,10 @@ export default function AllCasesPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#050507]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
       <Sidebar />
 
-      <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto max-w-7xl mx-auto">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
           <div className="space-y-1">

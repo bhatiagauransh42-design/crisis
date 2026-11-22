@@ -15,6 +15,7 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
   const [loading, setLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
   const [polyCount, setPolyCount] = useState<number>(381512);
+  const [isTouchScreen, setIsTouchScreen] = useState(false);
 
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const modelGroupRef = useRef<THREE.Group | null>(null);
@@ -23,24 +24,36 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
     const container = mountRef.current;
     if (!container) return;
 
+    // Detect mobile or touch environment for Android optimization
+    const isMobileDevice =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 768 ||
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
+
+    setIsTouchScreen(isMobileDevice);
+
     let animationFrameId: number;
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x050507, 0.04);
 
-    const width = container.clientWidth || 400;
-    const height = container.clientHeight || 450;
+    const width = container.clientWidth || 360;
+    const height = container.clientHeight || 380;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 0.2, 4.2);
     cameraRef.current = camera;
 
+    // Mobile GPU Optimization: Cap DPR to 1.5 on mobile/Android to preserve battery and 60fps
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: true,
+      antialias: !isMobileDevice, // Disable expensive MSAA on mobile devices for peak 60fps
       powerPreference: 'high-performance',
+      precision: isMobileDevice ? 'mediump' : 'highp',
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.45;
     container.appendChild(renderer.domElement);
@@ -58,23 +71,23 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
     const ambientLight = new THREE.AmbientLight(0x0d0d16, 2.0);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xF5F5F5, 3.2);
+    const keyLight = new THREE.DirectionalLight(0xf5f5f5, 3.2);
     keyLight.position.set(2, 4, 4.5);
     scene.add(keyLight);
 
-    const cyanRim = new THREE.PointLight(0x00F5D4, 6.5, 35);
+    const cyanRim = new THREE.PointLight(0x00f5d4, 6.5, 35);
     cyanRim.position.set(-4.5, 3.0, -2.5);
     scene.add(cyanRim);
 
-    const violetRim = new THREE.PointLight(0x8B5CF6, 8.0, 35);
+    const violetRim = new THREE.PointLight(0x8b5cf6, 8.0, 35);
     violetRim.position.set(4.5, 2.5, -2.5);
     scene.add(violetRim);
 
-    const backRim = new THREE.DirectionalLight(0xFFFFFF, 3.5);
+    const backRim = new THREE.DirectionalLight(0xffffff, 3.5);
     backRim.position.set(0, 3, -5);
     scene.add(backRim);
 
-    const toxicUplight = new THREE.PointLight(0x10B981, 2.8, 22);
+    const toxicUplight = new THREE.PointLight(0x10b981, 2.8, 22);
     toxicUplight.position.set(0, -3.5, 2.0);
     scene.add(toxicUplight);
 
@@ -111,8 +124,6 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
         model.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
             mesh.geometry.computeVertexNormals();
             mesh.material = highDefMat;
             if (mesh.geometry.attributes.position) {
@@ -151,7 +162,7 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
     );
 
     // =========================================================================
-    // SMOOTH 360° DRAG ORBIT & CURSOR PARALLAX
+    // TOUCH & MOUSE 360° DRAG ORBIT + PINCH ZOOM
     // =========================================================================
     let isDragging = false;
     let prevMouseX = 0;
@@ -163,6 +174,13 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
     let cursorX = 0;
     let cursorY = 0;
 
+    // Touch specific state
+    let isPinching = false;
+    let initialPinchDistance = 0;
+    let prevTouchX = 0;
+    let prevTouchY = 0;
+
+    // Desktop Mouse Handlers
     const onMouseDown = (e: MouseEvent) => {
       isDragging = true;
       prevMouseX = e.clientX;
@@ -197,16 +215,84 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
       }
     };
 
+    // Android & Mobile Touch Handlers
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        isPinching = false;
+        prevTouchX = e.touches[0].clientX;
+        prevTouchY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        isPinching = true;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        initialPinchDistance = Math.hypot(dx, dy);
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (isPinching && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const currentDist = Math.hypot(dx, dy);
+        const pinchDelta = initialPinchDistance - currentDist;
+
+        if (cameraRef.current) {
+          const next = Math.max(2.2, Math.min(6.5, cameraRef.current.position.z + pinchDelta * 0.008));
+          cameraRef.current.position.z = next;
+        }
+        initialPinchDistance = currentDist;
+      } else if (isDragging && e.touches.length === 1) {
+        if (e.cancelable) e.preventDefault();
+        const deltaX = e.touches[0].clientX - prevTouchX;
+        const deltaY = e.touches[0].clientY - prevTouchY;
+
+        targetYaw += deltaX * 0.014;
+        targetPitch += deltaY * 0.012;
+        targetPitch = Math.max(-0.7, Math.min(0.7, targetPitch));
+
+        prevTouchX = e.touches[0].clientX;
+        prevTouchY = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchEnd = () => {
+      isDragging = false;
+      isPinching = false;
+    };
+
+    // Attach Event Listeners
     container.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mouseup', onMouseUp);
     container.addEventListener('wheel', onWheel, { passive: false });
 
+    // Touch Event Listeners for Android
+    container.addEventListener('touchstart', onTouchStart, { passive: false });
+    container.addEventListener('touchmove', onTouchMove, { passive: false });
+    container.addEventListener('touchend', onTouchEnd);
+    container.addEventListener('touchcancel', onTouchEnd);
+
+    // WebGL Context Lost / Restored handling (Crucial for Android app switching)
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(animationFrameId);
+    };
+    const onContextRestored = () => {
+      animate();
+    };
+
+    const canvasElem = renderer.domElement;
+    canvasElem.addEventListener('webglcontextlost', onContextLost, false);
+    canvasElem.addEventListener('webglcontextrestored', onContextRestored, false);
+
     // Resize handler
     const handleResize = () => {
       if (!container) return;
-      const newW = container.clientWidth || 400;
-      const newH = container.clientHeight || 450;
+      const newW = container.clientWidth || 360;
+      const newH = container.clientHeight || 380;
       camera.aspect = newW / newH;
       camera.updateProjectionMatrix();
       renderer.setSize(newW, newH);
@@ -218,7 +304,7 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
     // =========================================================================
     // RENDER ANIMATION LOOP
     // =========================================================================
-    let startTime = performance.now();
+    const startTime = performance.now();
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const animate = () => {
@@ -233,7 +319,7 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
         modelGroup.scale.set(1 + breath, 1 + breath * 1.5, 1 + breath);
 
         // Slow cinematic idle rotation when not dragging
-        if (!isDragging) {
+        if (!isDragging && !isPinching) {
           targetYaw += 0.003;
         }
 
@@ -262,6 +348,15 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       container.removeEventListener('wheel', onWheel);
+
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+      container.removeEventListener('touchcancel', onTouchEnd);
+
+      canvasElem.removeEventListener('webglcontextlost', onContextLost);
+      canvasElem.removeEventListener('webglcontextrestored', onContextRestored);
+
       resizeObserver.disconnect();
       dracoLoader.dispose();
       renderer.dispose();
@@ -273,21 +368,21 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
 
   return (
     <div className={`relative overflow-hidden select-none ${className}`}>
-      {/* 3D Canvas Mount Point */}
+      {/* 3D Canvas Mount Point with touch-action: none for Android */}
       <div
         ref={mountRef}
-        className="w-full h-full min-h-[380px] cursor-grab active:cursor-grabbing"
-        title="Click & Drag to rotate 3D Venom in 360°. Scroll to Zoom."
+        className="w-full h-full min-h-[260px] sm:min-h-[360px] cursor-grab active:cursor-grabbing touch-none"
+        title="Touch & Drag to rotate 3D Venom in 360°. Pinch to Zoom."
       />
 
       {/* Loading Skeleton */}
       {loading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#050507]/92 z-20 backdrop-blur-md pointer-events-none">
-          <div className="w-14 h-14 border-2 border-[#6D28D9] border-t-white rounded-full animate-spin mb-3 shadow-[0_0_20px_#6D28D9]" />
-          <p className="text-xs font-mono text-white tracking-widest uppercase font-bold">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#050507]/92 z-20 backdrop-blur-md pointer-events-none p-4">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#6D28D9] border-t-white rounded-full animate-spin mb-3 shadow-[0_0_20px_#6D28D9]" />
+          <p className="text-xs font-mono text-white tracking-widest uppercase font-bold text-center">
             Bonding 3D Mesh... {loadProgress > 0 && `${loadProgress}%`}
           </p>
-          <p className="text-[10px] font-mono text-[#9E9EAE] mt-1">
+          <p className="text-[10px] font-mono text-[#9E9EAE] mt-1 text-center">
             Loading 381,512 polygon geometry
           </p>
         </div>
@@ -295,18 +390,21 @@ export function VenomHero3D({ className = '', modelUrl = '/models/venom.glb' }: 
 
       {/* Sleek Bottom Telemetry Status */}
       <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
-        <div className="flex items-center gap-2 px-3 py-1 bg-[#0b0b10]/90 border border-white/10 backdrop-blur-md clip-angular">
+        <div className="flex items-center gap-2 px-2.5 py-1 bg-[#0b0b10]/90 border border-white/10 backdrop-blur-md clip-angular">
           <span className="w-2 h-2 rounded-full bg-[#00F5D4] animate-pulse shadow-[0_0_8px_#00F5D4]" />
-          <span suppressHydrationWarning className="text-[10px] font-mono text-white uppercase tracking-wider font-bold">
+          <span
+            suppressHydrationWarning
+            className="text-[9px] sm:text-[10px] font-mono text-white uppercase tracking-wider font-bold"
+          >
             HIGH-POLY VENOM // {polyCount.toLocaleString()} VERTS
           </span>
         </div>
       </div>
 
-      {/* 360 Rotation Guidance Hint */}
+      {/* 360 Rotation Guidance Hint - Dynamic for Mobile / Desktop */}
       <div className="absolute top-3 left-3 z-10 pointer-events-none">
-        <span className="text-[9px] font-mono uppercase px-2 py-0.5 bg-black/60 border border-white/10 text-white/60 clip-angular">
-          DRAG TO ORBIT 360° • SCROLL TO ZOOM
+        <span className="text-[8px] sm:text-[9px] font-mono uppercase px-2 py-0.5 bg-black/70 border border-white/10 text-white/70 clip-angular">
+          {isTouchScreen ? 'TOUCH & DRAG TO ORBIT • PINCH TO ZOOM' : 'DRAG TO ORBIT 360° • SCROLL TO ZOOM'}
         </span>
       </div>
     </div>

@@ -124,20 +124,20 @@ export default function OverviewDashboardPage() {
   const recentCases = cases.slice(0, 5);
 
   return (
-    <div className="flex min-h-screen bg-[#050507]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#050507]">
       <Sidebar />
 
       {/* Main Venom Command Center Surface */}
-      <main className="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 md:space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
         {/* Top Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4 sm:pb-6">
           <div className="space-y-1">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-wider uppercase text-white font-display flex items-center gap-2">
-                <Skull size={24} className="text-[#6D28D9] drop-shadow-[0_0_12px_#6D28D9]" />
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wider uppercase text-white font-display flex items-center gap-2">
+                <Skull size={22} className="text-[#6D28D9] drop-shadow-[0_0_12px_#6D28D9]" />
                 Symbiote Intelligence Matrix
               </h2>
-              <span className="inline-flex items-center gap-1 px-3 py-1 text-[10px] font-mono uppercase bg-[#6D28D9]/20 text-[#A855F7] border border-[#6D28D9]/40 clip-angular shadow-[0_0_12px_rgba(109,40,217,0.3)]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-mono uppercase bg-[#6D28D9]/20 text-[#A855F7] border border-[#6D28D9]/40 clip-angular shadow-[0_0_12px_rgba(109,40,217,0.3)]">
                 <Lock size={10} /> ZERO-PII SHIELD
               </span>
             </div>
@@ -149,7 +149,7 @@ export default function OverviewDashboardPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/cases/new"
-              className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] via-[#3B1D6E] to-[#10B981] text-white hover:brightness-125 transition-all shadow-[0_0_25px_rgba(109,40,217,0.45)] clip-angular cursor-pointer font-display"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] via-[#3B1D6E] to-[#10B981] text-white hover:brightness-125 transition-all shadow-[0_0_25px_rgba(109,40,217,0.45)] clip-angular cursor-pointer font-display min-h-[44px]"
             >
               <Plus size={16} />
               Register New Case
@@ -158,33 +158,33 @@ export default function OverviewDashboardPage() {
         </div>
 
         {/* 3D Venom Hero Showcase Banner */}
-        <section className="card-3d p-6 relative overflow-hidden border border-[#6D28D9]/40 bg-gradient-to-r from-[#0B0B10] via-[#0D0B14] to-[#08080C] clip-angular shadow-[0_0_35px_rgba(109,40,217,0.25)]">
+        <section className="card-3d p-4 sm:p-6 relative overflow-hidden border border-[#6D28D9]/40 bg-gradient-to-r from-[#0B0B10] via-[#0D0B14] to-[#08080C] clip-angular shadow-[0_0_35px_rgba(109,40,217,0.25)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Left Narrative / HUD Controls */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/[0.04] border border-white/10 text-xs font-mono text-white/80 clip-angular">
+            <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white/[0.04] border border-white/10 text-[10px] sm:text-xs font-mono text-white/80 clip-angular">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shadow-[0_0_8px_#10B981]" />
                 PERSISTENT SQLITE DATABASE // FREE LOCAL STORAGE ACTIVE
               </div>
 
-              <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white font-display">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white font-display">
                 &ldquo;WE ARE MONITORING EVERY CRISIS VECTOR.&rdquo;
               </h1>
 
-              <p className="text-xs md:text-sm text-[#9E9EAE] leading-relaxed font-data max-w-xl">
+              <p className="text-xs sm:text-sm text-[#9E9EAE] leading-relaxed font-data max-w-xl">
                 The Crisis Management Department deploys immutable audit tracking and strict Zero-PII sanitization across all clinical interventions and active vectors.
               </p>
             </div>
 
-            {/* Right 3D Venom Canvas */}
-            <div className="lg:col-span-5 h-[460px] relative border border-white/10 bg-black/60 clip-corner-tr shadow-2xl">
+            {/* Right 3D Venom Canvas - Ergonomic Height for Android & Desktop */}
+            <div className="lg:col-span-5 h-[280px] sm:h-[360px] lg:h-[460px] relative border border-white/10 bg-black/60 clip-corner-tr shadow-2xl">
               <VenomHero3D className="w-full h-full" />
             </div>
           </div>
         </section>
 
         {/* 3D Stat Cards Grid */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {stats.map((s, idx) => (
             <StatCard
               key={idx}
