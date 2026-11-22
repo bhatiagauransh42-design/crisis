@@ -13,16 +13,22 @@ interface Coordinator {
   displayLabel: string;
 }
 
+const DEFAULT_COORDINATORS: Coordinator[] = [
+  { id: 'coord-1', code: 'COORD-A1', displayLabel: 'Coordinator Alpha (Crisis Intervention)' },
+  { id: 'coord-2', code: 'COORD-B2', displayLabel: 'Coordinator Beta (Mental Health Triage)' },
+  { id: 'coord-3', code: 'COORD-C3', displayLabel: 'Coordinator Gamma (Emergency Dispatch)' },
+];
+
 export default function RegisterNewCasePage() {
   const router = useRouter();
-  const [coordinators, setCoordinators] = useState<Coordinator[]>([]);
+  const [coordinators, setCoordinators] = useState<Coordinator[]>(DEFAULT_COORDINATORS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Form State
   const [category, setCategory] = useState('Mental Health Support');
   const [severity, setSeverity] = useState('Medium');
-  const [coordinatorId, setCoordinatorId] = useState('');
+  const [coordinatorId, setCoordinatorId] = useState('coord-1');
   const [initialNotes, setInitialNotes] = useState('');
   const [piiWarnings, setPiiWarnings] = useState<string[]>([]);
 
@@ -31,12 +37,12 @@ export default function RegisterNewCasePage() {
       try {
         const res = await fetch('/api/coordinators');
         const json = await res.json();
-        if (json.success && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setCoordinators(json.data);
-          setCoordinatorId(json.data[0].id);
+          setCoordinatorId((prev) => (prev && json.data.some((c: Coordinator) => c.id === prev) ? prev : json.data[0].id));
         }
       } catch (err) {
-        console.error('Failed to load coordinators:', err);
+        console.warn('Using default coordinators for intake:', err);
       }
     }
     loadCoordinators();
@@ -58,6 +64,8 @@ export default function RegisterNewCasePage() {
       return;
     }
 
+    const effectiveCoordinatorId = coordinatorId || coordinators[0]?.id || 'coord-1';
+
     setLoading(true);
     try {
       const res = await fetch('/api/cases', {
@@ -66,14 +74,18 @@ export default function RegisterNewCasePage() {
         body: JSON.stringify({
           category,
           severity,
-          coordinatorId,
+          coordinatorId: effectiveCoordinatorId,
           initialNotes: initialNotes.trim() || undefined,
         }),
       });
 
       const json = await res.json();
       if (!res.ok || !json.success) {
-        setError(json.error || 'Failed to register case.');
+        let errMsg = json.error;
+        if (!errMsg && json.errors) {
+          errMsg = Object.values(json.errors).flat().join(', ');
+        }
+        setError(errMsg || 'Failed to register case.');
         setLoading(false);
         return;
       }

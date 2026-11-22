@@ -140,10 +140,17 @@ export async function POST(request: NextRequest) {
       });
 
       return NextResponse.json({ success: true, data: createdCase }, { status: 201 });
-    } catch {
-      // Offline mock fallback
+    } catch (dbErr) {
+      console.warn('Database write failed, storing in memory session store:', dbErr);
+      // Offline / serverless fallback
       const coordinators = mockStore.getCoordinators();
-      const coord = coordinators.find((c) => c.id === coordinatorId) || coordinators[0];
+      const coord =
+        coordinators.find((c) => c.id === coordinatorId) ||
+        coordinators[0] || {
+          id: coordinatorId || 'coord-1',
+          code: 'COORD-A1',
+          displayLabel: 'Coordinator Alpha',
+        };
 
       const newMock: MockCase = {
         id: `mock-${Date.now()}`,
